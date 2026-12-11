@@ -1,0 +1,21 @@
+EP.1 เสียงเคาะตอนตี 3 — credits for third-party material
+
+Everything you see and hear (the corridor, textures, the figure, the VHS camcorder look, the OSD, all sound) is generated
+by code in this folder. No footage, photos, recordings, music or AI-generated images are used.
+
+Fonts (bundled in fonts/)
+- IBM Plex Sans Thai — © IBM Corp., SIL Open Font License 1.1 — https://github.com/google/fonts/tree/main/ofl/ibmplexsansthai
+- Sarabun — © Cadson Demak, SIL Open Font License 1.1 — https://github.com/google/fonts/tree/main/ofl/sarabun
+
+Code
+- Production tools (core/render, core/three/post.js, core/audio, core/lib.js) and techniques adapted in vhs.js, osd.js,
+  world.js, figures.js, thing2d.js, main.js and mix.py: Lemo-Opuscar by Lemomo (LemoLab), MIT License —
+  https://github.com/lemomo-ai/lemo-opuscar
+- three.js — MIT License — https://threejs.org
+
+Style prompt
+- Liminal Found Footage style guide followed while making this film: Lemo-Opuscar by Lemomo (LemoLab), CC BY-NC 4.0, used
+  under its additional permission for making your own films — https://github.com/lemomo-ai/lemo-opuscar
+
+Sound
+- No samples: all sound is synthesized in mix.py (the reverb in core/audio/sampler.py is a synthetic impulse response).
