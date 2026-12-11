@@ -205,7 +205,7 @@ EV.push({ t: T.rollIn - .25, type: 'recOn' }, { t: T.recOff, type: 'recOff' }, {
 T.flick.forEach(f => EV.push({ t: f - .03, type: 'flick' }));
 KNOCKS.forEach(k => RAPS(k).forEach((r, i) => EV.push({ t: k.t + r, type: 'knock', room: k.room, dist: k.dist, inside: k.inside, close: !!k.close, i })));
 EV.push({ t: T.zoom[0], type: 'zoom', d: T.zoom[1] - T.zoom[0] }, { t: T.unzoom[0], type: 'zoom', d: T.unzoom[1] - T.unzoom[0] });
-for (const a of [1.4, 1.9, 6.4, 8.4, 8.8, 9.2, 24.6, 25.2, 25.6, 34.5, 37.0, 37.4]) EV.push({ t: a, type: 'af' });
+for (const a of [1.4, 1.9, 6.4, 8.4, 8.8, 9.2, 24.6, 25.2, 25.6, 33.9, 35.8, 36.2]) EV.push({ t: a, type: 'af' });
 { let last = 0; for (let t = 0; t < T.recOff; t += 1 / 120) { const n = Math.floor(distAt(t) / STRIDE); if (n > last) { last = n; EV.push({ t, type: 'step', v: clamp(speedAt(t) / 1.0, .35, 1) }); } } }
 for (const [t, v] of [[T.push[0], .5], [T.pull[0], .8], [T.back[0], .9], [T.lookN[0], .7], [T.turnBack[0], .9], [T.toNotice[0], .7], [T.rule5[1], .4]]) EV.push({ t, type: 'rustle', v });
 EV.push({ t: T.push[1] - .1, type: 'bump' }, { t: T.lampOff, type: 'switch' }, { t: T.lift[0], type: 'pickup' });

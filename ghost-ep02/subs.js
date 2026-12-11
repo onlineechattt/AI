@@ -13,7 +13,7 @@ export function buildCaps() {
     { t0: T.handle[0], t1: T.open[0], text: '[แกร๊ก — มือจับประตูขยับ]' },
     { t0: T.open[0], t1: T.open[1], text: '[ประตูค่อยๆ เปิด เอี๊ยด…]' },
     { t0: 26.4, t1: 29.0, text: '(กระซิบ) …มันถ่ายผมอยู่', it: true },
-    { t0: T.shut, t1: 34.0, text: '[ปึก — ประตูห้อง 308 ปิด]' },
+    { t0: T.shut, t1: T.turnBack[1], text: '[ปึก — ประตูห้อง 308 ปิด]' },
     { t0: T.knock2, t1: T.recOff, text: '[ก๊อก ก๊อก ก๊อก — จากในห้อง 308]' },
   ];
   C.sort((a, b) => a.t0 - b.t0);
