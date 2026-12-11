@@ -155,10 +155,30 @@ while t < TOFF - .4:
     if not any(w['t'] - .5 < t < w['t'] + w['d'] for w in WH): breath(t, per * .3, per * .38, g * 1.5)
     t += per * rng.uniform(.92, 1.08)
 
-# ———————— Whispers: barely audible, unvoiced syllables (the captions carry the words) ————————
-for w in WH:
+# ———————— Whispers: the operator's voice (Gemini TTS takes in voice/), heard through the camcorder's own mic ————————
+# Each line is decoded at SR, sped up where it would outrun its caption, band-limited like a cheap built-in mic,
+# lightly compressed and placed just left of centre, very close and quiet. Missing files fall back to unvoiced syllables.
+import subprocess
+VOICE = [('line1.mp3', 1.0, 0.0, .40), ('line2.mp3', 1.0, -.05, .20), ('line3.mp3', 1.12, -.2, .36)]   # file, tempo, start offset (s), gain (≈10 dB over the bed in 300–5k)
+def load_voice(fn, tempo):
+    path = os.path.join(HERE, 'voice', fn)
+    if not os.path.exists(path): return None
+    af = 'atempo=%.3f' % tempo if tempo != 1.0 else 'anull'
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-af', af, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'],
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).astype(float)
+vo = bus()
+for i, w in enumerate(WH):
+    y = load_voice(*VOICE[i][:2]) if i < len(VOICE) else None
+    if y is not None:
+        y = hp(y, 180); y = lp(y, 6500)
+        y = compress(y / (np.abs(y).max() + 1e-9), .25, 3.0)
+        y = y / (np.abs(y).max() + 1e-9)
+        y *= fade(len(y), .01, .04)
+        put(vo, y, w['t'] + VOICE[i][2], VOICE[i][3], -.05)
+        continue
     nsyl = max(4, len(w['text'].replace(' ', '')) // 3 - 3); d = w['d']; n = sec(d)
-    y = np.zeros(n); pos = 0
+    y = np.zeros(n)
     for k in range(nsyl):
         L = sec(rng.uniform(.09, .17)); s0 = int(k / nsyl * (n - L))
         f1 = rng.uniform(500, 900); f2 = rng.uniform(1200, 2400)
@@ -179,7 +199,7 @@ drone = (lw / (np.abs(lw).max() + 1e-9) * .6 + np.sin(2 * np.pi * 41 * tt) * .5 
 drn = np.stack([drone, drone], 1)
 
 # ———————— Assembly ————————
-mix = hb * .5 + hs + fx + br + knk * 1.0 + drn * .1
+mix = hb * .5 + hs + fx + br + vo + knk * 1.0 + drn * .1
 a, b = sec(TEAR['t']), sec(TEAR['t'] + TEAR['d'])
 gate = uniform_filter1d(np.repeat((rng.random((b - a) // 960 + 1) > .45).astype(float), 960)[:b - a], 48)
 mix[a:b] *= gate[:, None]
@@ -195,5 +215,5 @@ for c in range(2): mix[:, c] = limit(mix[:, c], .95)
 sf.write(os.path.join(HERE, 'out', 'mix.wav'), mix.astype(np.float32), SR)
 def db(x): return 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-12)
 print('mix peak %.3f  rms %.1f dB' % (np.abs(mix).max(), db(mix)))
-for name, b_ in [('hum', hb * .5), ('hiss', hs), ('fx', fx), ('breath', br), ('knock', knk), ('drone', drn * .1)]:
+for name, b_ in [('hum', hb * .5), ('hiss', hs), ('fx', fx), ('breath', br), ('voice', vo), ('knock', knk), ('drone', drn * .1)]:
     print('  %-7s %6.1f dB' % (name, db(b_[:int(DUR * SR)])))

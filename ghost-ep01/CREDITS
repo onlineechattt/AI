@@ -1,7 +1,8 @@
 EP.1 เสียงเคาะตอนตี 3 — credits for third-party material
 
 Everything you see and hear (the corridor, textures, the figure, the VHS camcorder look, the OSD, all sound) is generated
-by code in this folder. No footage, photos, recordings, music or AI-generated images are used.
+by code in this folder, except the operator's three whispered lines (see Voice). No footage, photos, recordings, music
+or AI-generated images are used.
 
 Fonts (bundled in fonts/)
 - IBM Plex Sans Thai — © IBM Corp., SIL Open Font License 1.1 — https://github.com/google/fonts/tree/main/ofl/ibmplexsansthai
@@ -17,5 +18,10 @@ Style prompt
 - Liminal Found Footage style guide followed while making this film: Lemo-Opuscar by Lemomo (LemoLab), CC BY-NC 4.0, used
   under its additional permission for making your own films — https://github.com/lemomo-ai/lemo-opuscar
 
+Voice
+- The three whispered lines in voice/ (line1, line2: voice "Charon"; line3: voice "Enceladus") were generated with
+  Google Gemini text-to-speech (gemini-2.5-flash-preview-tts) through the owner's own Gemini API key. voice_takes/ holds
+  the alternative takes. Use is subject to Google's Gemini API terms.
+
 Sound
-- No samples: all sound is synthesized in mix.py (the reverb in core/audio/sampler.py is a synthetic impulse response).
+- Apart from the voice, no samples: all sound is synthesized in mix.py (the reverb in core/audio/sampler.py is a synthetic impulse response).
