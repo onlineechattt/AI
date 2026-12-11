@@ -13,7 +13,7 @@ node core/render/events.mjs "$HERE" --size $SIZE                                
 "$LIB/.venv/bin/python" "$HERE/mix.py"                                              # 2. all sound → out/mix.wav
 node core/render/video.mjs "$HERE" --size $SIZE --fps $FPS --workers ${WORKERS:-3} --out "$HERE/out/video.mp4"   # 3. picture
 sh core/render/mux.sh "$HERE/out/video.mp4" "$HERE/out/mix.wav" "$HERE/out/master.mp4" $FPS 0   # 4. mux, −14 LUFS, no extra grain (the VHS noise is in the picture)
-ffmpeg -y -loglevel error -i "$HERE/out/master.mp4" -c:v libx264 -preset slow -crf 25 -tune grain -pix_fmt yuv420p -c:a copy -movflags +faststart "$HERE/ghost-ep02.mp4"   # 5. smaller delivery file
+ffmpeg -y -loglevel error -i "$HERE/out/master.mp4" -c:v libx264 -preset slow -crf 28 -tune grain -pix_fmt yuv420p -c:a copy -movflags +faststart "$HERE/ghost-ep02.mp4"   # 5. smaller delivery file
 "$LIB/.venv/bin/python" -c "import json;E=json.load(open('$HERE/events.json'));json.dump([{'t0':e['t'],'t1':e['t1'],'text':e['text']} for e in E['ev'] if e['type']=='cap'],open('$HERE/out/cues.json','w'),ensure_ascii=False)"
 "$LIB/.venv/bin/python" core/render/srt.py "$HERE/out/cues.json" "$HERE/subtitles_th.srt"   # captions are burned in; this .srt is for upload
 ffmpeg -loglevel error -y -ss 9.5 -i "$HERE/out/master.mp4" -frames:v 1 -q:v 2 "$HERE/poster.jpg"
