@@ -24,7 +24,7 @@ const path = require('path');
 
   if (stills) {
     const fs = require('fs');
-    for (const t of [2, 5.5, 7.5, 11.5, 48]) {
+    for (const t of [33, 40, 55]) {
       fs.writeFileSync(path.join(__dirname, `still_${t}.png`), Buffer.from(await grab(t, 'image/png'), 'base64'));
     }
     await browser.close(); server.close(); return;

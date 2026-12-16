@@ -161,11 +161,11 @@ const SCENES = [
   {start:13.2,end:18.6}, // 3 milling -> bran
   {start:18.6,end:24.2}, // 4 oil
   {start:24.2,end:29.6}, // 5 other ingredients
-  {start:29.6,end:40.6}, // 6 skin barrier
-  {start:40.6,end:45.8}, // 7 mix & pour
-  {start:45.8,end:52.8}, // 8 final
+  {start:29.6,end:43.4}, // 6 skin barrier
+  {start:43.4,end:48.6}, // 7 mix & pour
+  {start:48.6,end:57.6}, // 8 final
 ];
-const DURATION = 52.8;
+const DURATION = 57.6;
 
 function sceneField(t, a, b){
   const out = b-0.7;
@@ -320,8 +320,8 @@ function sceneMix(t, a, b){
 }
 
 function sceneBarrier(t, a, b){
-  const out = b-0.7, mid = a+6.5;
-  banner(t, a+0.2, mid-0.4, ['รู้จัก "Skin Barrier"','เกราะป้องกันผิวของลูก'], 330, 64);
+  const out = b-0.7, mid = a+8.8;
+  banner(t, a+0.2, mid-0.4, ['รู้จัก "Skin Barrier"','เกราะป้องกันผิวทุกวัย'], 330, 64);
   banner(t, mid, out, ['ไขมันจากน้ำมันรำข้าว','ช่วยเติมเกราะให้ผิวชุ่มชื้น'], 330, 62);
   // the barrier wall: skin cells (bricks) + the lipid "mortar" between them
   const wp = hinge(t,a+0.35,out); const k = ease((t-mid-0.2)/1.6);
@@ -347,7 +347,7 @@ function sceneBarrier(t, a, b){
       if(t<mid){ const u=((t-a)*0.35+r())%1; y = 860 + u*260; } else { y = 1000 - Math.abs(Math.sin(t*2.2+i))*90; }
       ctx.save(); ctx.translate(x,y); ctx.rotate(t+i); ctx.fillStyle='#8C7B6B'; ctx.strokeStyle=C.ink; ctx.lineWidth=2; ctx.beginPath(); for(let q=0;q<10;q++){ const an=q/10*Math.PI*2, rr=q%2?9:18; ctx.lineTo(Math.cos(an)*rr, Math.sin(an)*rr);} ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
   }
-  tag(t, W/2, 1620, a+1.2, mid-0.3, 'ผิวแห้ง = เกราะมีช่องว่าง น้ำระเหยออกง่าย', '#F8EBCB', 38);
+  tag(t, W/2, 1620, a+1.2, mid-0.3, 'ทุกวัน ผิวสูญเสียความชุ่มชื้นไปเรื่อย ๆ', '#F8EBCB', 38);
   tag(t, W/2, 1620, mid+1.0, out, 'เติมไขมันระหว่างเซลล์ ล็อกความชุ่มชื้นไว้', '#FBE3B0', 38);
   tag(t, W/2, 1750, mid+1.5, out, 'เซลล์ผิว = อิฐ   ไขมัน = ปูน', C.cream, 36);
 }
