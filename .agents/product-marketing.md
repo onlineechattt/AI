@@ -14,13 +14,13 @@
 ## 2. สินค้า (5 ตัว)
 | รหัส | ชื่อเต็ม | ชื่อเรียกสั้น | ราคาเดี่ยว |
 |---|---|---|---|
-| balm | lil bulle Baby Rich Balm | บาม | 290 **[ยืนยัน]** |
-| lotion | lil bulle Organic Lotion | โลชั่น | 390 **[ยืนยัน]** |
-| foam | lil bulle Baby Foam (Head to toe, No More Tear) | โฟม | 350 **[ยืนยัน]** |
-| mozzie | lil bulle MOZZIE GUARD | กันยุง | 190 **[ยืนยัน]** |
-| spray | lil bulle Sanitizer Spray | สเปรย์ / แอลกอฮอล์ | 150 **[ยืนยัน]** |
+| balm | lil bulle Baby Rich Balm | บาม | 350 |
+| lotion | lil bulle Organic Lotion | โลชั่น | 390 |
+| foam | lil bulle Baby Foam (Head to toe, No More Tear) | โฟม | 290 |
+| mozzie | lil bulle MOZZIE GUARD | กันยุง | 190 |
+| spray | lil bulle Sanitizer Spray | สเปรย์ / แอลกอฮอล์ | 80 |
 
-ราคาเดี่ยวมาจากข้อมูลตัวอย่างในโหมดทดลองของ POS (ระบุว่าเป็นข้อมูลสมมติ) ต้องยืนยันราคาจริง
+ราคาเดี่ยวบอสยืนยันแล้ว 16 ธ.ค. 2569
 
 จุดเด่นของแต่ละตัว / ส่วนผสม / เลขจดแจ้ง อย.: **[ยังไม่มีข้อมูล]**
 ห้ามเขียนอ้างสรรพคุณทางการแพทย์หรือคำว่า "ปลอดภัย 100%" จนกว่าบอสยืนยันหลักฐาน
