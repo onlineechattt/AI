@@ -86,6 +86,42 @@ text{font-family:Kanit,sans-serif}
   </g>
 </g>
 <image id="sealPointD" href="assets/seal_point.png" x="930" y="410" width="323" height="296" opacity="0"/>
+<!-- OPENING overlay -->
+<g id="OP">
+  <rect width="1280" height="720" fill="#FFF6E8"/>
+  <circle cx="1100" cy="90" r="240" fill="#FFE9C7" opacity=".6"/><circle cx="140" cy="640" r="210" fill="#FFE1B8" opacity=".5"/>
+  <image id="opLogo" href="assets/logo.png" x="565" y="36" width="150" height="160"/>
+  <g id="opQ" opacity="0"><rect x="535" y="236" width="210" height="72" rx="36" fill="#FFD966" stroke="#7A4A2E" stroke-width="6"/><text x="640" y="287" text-anchor="middle" font-size="44" font-weight="700" fill="#5B3420">รู้ไหม?</text></g>
+  <g id="opT" opacity="0"><text x="640" y="400" text-anchor="middle" font-size="62" font-weight="700" fill="#7A4A2E">ผิวของน้องมีกำแพงอิฐ</text><text x="640" y="478" text-anchor="middle" font-size="62" font-weight="700" fill="#7A4A2E">ซ่อนอยู่นะ!</text></g>
+  <image id="opSeal" href="assets/seal_point.png" x="975" y="430" width="280" height="270"/>
+</g>
+<!-- CLOSING overlay -->
+<g id="CL" opacity="0">
+  <rect width="1280" height="720" fill="#FFF6E8"/>
+  <circle cx="1100" cy="90" r="240" fill="#FFE9C7" opacity=".6"/><circle cx="140" cy="640" r="210" fill="#FFE1B8" opacity=".5"/>
+  <g id="CLc">
+    <ellipse cx="345" cy="592" rx="230" ry="24" fill="#E3CBB2" opacity=".75"/>
+    <image id="clBox" href="assets/product_box.png" x="150" y="140" width="195" height="449"/>
+    <image id="clTube" href="assets/product_tube.png" x="372" y="163" width="169" height="427"/>
+    <g id="clName" opacity="0">
+      <text x="910" y="120" text-anchor="middle" font-size="40" font-weight="700" fill="#7A4A2E">lil bulle omega organic lotion</text>
+      <text x="910" y="168" text-anchor="middle" font-size="30" font-weight="500" fill="#8A5A3C">ลิล บูลเล โอเมก้า ออร์แกนิค โลชั่น</text>
+    </g>
+    <g id="clBadge" opacity="0">
+      <rect x="600" y="205" width="620" height="118" rx="28" fill="#DDF2E3" stroke="#58B27A" stroke-width="5"/>
+      <text x="910" y="254" text-anchor="middle" font-size="25" font-weight="500" fill="#2F7A4C">ผลิตภัณฑ์นี้ผ่านการทดสอบทางคลินิกโดยแพทย์ผิวหนัง</text>
+      <text x="910" y="296" text-anchor="middle" font-size="25" font-weight="500" fill="#2F7A4C">ว่าไม่ก่อให้เกิดการระคายเคือง (อ่อนโยน) ต่อผิว</text>
+    </g>
+    <g id="clUse" opacity="0">
+      <rect x="600" y="343" width="620" height="150" rx="28" fill="#FFF3D6" stroke="#E08A1E" stroke-width="5"/>
+      <text x="910" y="385" text-anchor="middle" font-size="30" font-weight="700" fill="#B8620F">วิธีใช้</text>
+      <text x="910" y="428" text-anchor="middle" font-size="26" font-weight="500" fill="#7A4A2E">ทาผลิตภัณฑ์บำรุงผิวให้ทั่วบริเวณลำตัว</text>
+      <text x="910" y="468" text-anchor="middle" font-size="26" font-weight="500" fill="#7A4A2E">ทุกวัน อย่างน้อยวันละ 2 ครั้ง หลังอาบน้ำ</text>
+    </g>
+    <text id="clWarn" x="600" y="527" font-size="20" font-weight="400" fill="#7A4A2E" opacity="0">คำเตือน: หากใช้แล้วมีความผิดปกติใดๆ เกิดขึ้น ต้องหยุดใช้ทันที</text>
+    <image id="clSeal" href="assets/seal_clip.png" x="1075" y="545" width="160" height="174"/>
+  </g>
+</g>
 <!-- subtitles + disclaimer -->
 <g id="sub" opacity="0">
   <rect id="subBg" x="140" y="600" width="1000" height="80" rx="24" fill="#000" opacity=".55"/>
@@ -252,5 +288,33 @@ function render(t){
   $('subT').textContent=txt; $('sub').setAttribute('opacity',op);
   const fs=Math.min(42,1500/Math.max(1,txt.length)); $('subT').setAttribute('font-size',fs); const w=Math.min(860,Math.max(300,txt.length*0.52*fs+70)); $('subBg').setAttribute('width',w); $('subBg').setAttribute('x',60); $('subT').setAttribute('x',60+w/2);
 }
-const _r=render; render=function(t){_r(t);renderC(t);renderD(t);}; window.render=render; render(0);
+const _r=render; render=function(t){_r(t);renderC(t);renderD(t);}; window.render=render;
+// ---- booth timeline (80 s): opening 0-7, scenes remapped 7-65, closing 65-80 ----
+const SK=[0,1.6,3.4,5.7,8.0,11.0,13.8,16.0,21.0,22.6,25.4,27.6,31.0];
+const SD=[2.5,1.8,3.7,4,4,5,4,5.5,1.5,4.5,4,5.5]; const SC=58/SD.reduce((a,b)=>a+b,0);
+const TK=[7]; SD.forEach(d=>TK.push(TK[TK.length-1]+d*SC));
+function remap(T){ if(T<=7) return 0; if(T>=65) return 31; for(let i=0;i<SD.length;i++){ if(T<=TK[i+1]) return SK[i]+(SK[i+1]-SK[i])*(T-TK[i])/(TK[i+1]-TK[i]); } return 31; }
+const sceneRender=render;
+function setSub(txt,op){ $('subT').textContent=txt; $('sub').setAttribute('opacity',op); const fs=Math.min(42,1500/Math.max(1,txt.length)); $('subT').setAttribute('font-size',fs); const w=Math.min(860,Math.max(300,txt.length*0.52*fs+70)); $('subBg').setAttribute('width',w); $('subBg').setAttribute('x',60); $('subT').setAttribute('x',60+w/2); }
+render=function(T){
+  sceneRender(remap(T));
+  // opening
+  const opOut=clamp((T-6.4)/0.6); $('OP').setAttribute('opacity',1-opOut); $('OP').setAttribute('display',opOut>=1?'none':'inline');
+  const lp=back((T-0.2)/0.7); $('opLogo').setAttribute('transform',`translate(640 116) scale(${Math.max(0.001,lp)}) translate(-640 -116)`);
+  $('opQ').setAttribute('opacity',clamp((T-1.4)/0.3)); $('opQ').setAttribute('transform',`translate(640 272) scale(${0.6+0.4*back((T-1.4)/0.5)}) translate(-640 -272)`);
+  $('opT').setAttribute('opacity',clamp((T-2.0)/0.4)); $('opT').setAttribute('transform',`translate(0 ${(1-eo((T-2.0)/0.6))*40})`);
+  const osp=back((T-1.0)/0.6); $('opSeal').setAttribute('transform',`translate(0 ${(1-osp)*320+Math.sin(T*3)*6})`);
+  // corner logo hidden during opening
+  $('logo').setAttribute('opacity',0.78*clamp((T-6.6)/0.5));
+  // closing
+  const clIn=clamp((T-65.0)/0.8); $('CL').setAttribute('opacity',clIn); $('CL').setAttribute('display',clIn<=0?'none':'inline');
+  $('CLc').setAttribute('opacity',1-clamp((T-79.3)/0.6));
+  $('clBox').setAttribute('transform',`translate(${(1-back((T-65.3)/0.8))*-420} 0)`);
+  $('clTube').setAttribute('transform',`translate(${(1-back((T-65.6)/0.8))*-520} 0)`);
+  $('clName').setAttribute('opacity',clamp((T-66.3)/0.5));
+  $('clBadge').setAttribute('opacity',clamp((T-67.6)/0.5)); $('clUse').setAttribute('opacity',clamp((T-70.6)/0.5)); $('clWarn').setAttribute('opacity',0.85*clamp((T-72.2)/0.5));
+  const csp=back((T-66.6)/0.6); $('clSeal').setAttribute('transform',`translate(0 ${(1-csp)*260+Math.sin(T*3)*5})`);
+  if(T<7||T>=65){ if(T>=75.4&&T<79.4) setSub('ทาโลชั่นทุกวัน ผิวชุ่มชื้นไปด้วยกันนะ!',Math.min(1,(T-75.4)/0.2,(79.4-T)/0.2)); else setSub('',0); }
+};
+window.render=render; render(0);
 </script></body></html>
