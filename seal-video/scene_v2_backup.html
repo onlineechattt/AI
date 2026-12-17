@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Kanit;font-weight:400;src:url(fonts/Kanit-Regular.ttf)}
+@font-face{font-family:Kanit;font-weight:500;src:url(fonts/Kanit-Medium.ttf)}
+@font-face{font-family:Kanit;font-weight:700;src:url(fonts/Kanit-Bold.ttf)}
+html,body{margin:0;background:#000}
+svg{display:block;width:1280px;height:720px}
+text{font-family:Kanit,sans-serif}
+</style></head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+  <clipPath id="zoomClip"><circle id="zc" cx="171" cy="289" r="0"/></clipPath>
+  <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="logoGlow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#fff" flood-opacity=".95"/></filter>
+</defs>
+<!-- PHASE A: cream room with seal + skin card -->
+<g id="A">
+  <rect width="1280" height="720" fill="#FFF6E8"/>
+  <circle cx="1100" cy="120" r="260" fill="#FFE9C7" opacity=".6"/>
+  <circle cx="1230" cy="640" r="200" fill="#FFE1B8" opacity=".5"/>
+  <g id="skinCard">
+    <rect x="720" y="170" width="440" height="330" rx="36" fill="#F7C7A3" stroke="#D99A74" stroke-width="6"/>
+    <rect x="745" y="195" width="390" height="40" rx="20" fill="#FFFFFF" opacity=".25"/>
+    <text x="940" y="350" text-anchor="middle" font-size="54" font-weight="700" fill="#8A4B2D">ผิวของเรา</text>
+    <text x="940" y="410" text-anchor="middle" font-size="30" font-weight="400" fill="#8A4B2D">ซูมเข้าไปดูกัน!</text>
+  </g>
+  <image id="sealLens" href="assets/seal_lens.png" x="90" y="170" width="437" height="402"/>
+</g>
+<!-- PHASE B: brick wall (revealed through lens circle) -->
+<g id="Bclip" clip-path="url(#zoomClip)">
+  <g id="B">
+    <g id="wall"></g>
+    <g id="hlBrick" opacity="0"><rect id="hlb" rx="10" fill="none" stroke="#fff" stroke-width="16"/><rect id="hlb2" rx="10" fill="none" stroke="#FFB300" stroke-width="8"/></g>
+    <g id="hlGap" opacity="0"><rect id="hlg" rx="6" fill="none" stroke="#fff" stroke-width="12"/><rect id="hlg2" rx="6" fill="none" stroke="#FFB300" stroke-width="5"/></g>
+    <g id="tagA" opacity="0">
+      <line id="arrA" stroke="#7A4A2E" stroke-width="7" stroke-linecap="round"/>
+      <rect id="tA" x="90" y="110" width="520" height="86" rx="43" fill="#FFD966" stroke="#7A4A2E" stroke-width="6"/>
+      <text x="350" y="170" text-anchor="middle" font-size="46" font-weight="700" fill="#5B3420">เซลล์ผิว = ก้อนอิฐ</text>
+    </g>
+    <g id="tagB" opacity="0">
+      <line id="arrB" stroke="#7A4A2E" stroke-width="7" stroke-linecap="round"/>
+      <rect x="640" y="110" width="560" height="86" rx="43" fill="#FFF" stroke="#E08A1E" stroke-width="6"/>
+      <text x="920" y="170" text-anchor="middle" font-size="46" font-weight="700" fill="#B8620F">ไขมัน = ปูนที่ยึดอิฐไว้</text>
+    </g>
+    <image id="sealPoint" href="assets/seal_point.png" x="930" y="410" width="323" height="296"/>
+  </g>
+</g>
+<!-- PHASE C: compare dry vs healthy skin -->
+<g id="C" opacity="0"></g>
+<image id="sealClip" href="assets/seal_clip.png" x="1070" y="520" width="180" height="196" opacity="0"/>
+<!-- subtitles + disclaimer -->
+<g id="sub" opacity="0">
+  <rect id="subBg" x="140" y="600" width="1000" height="80" rx="24" fill="#000" opacity=".55"/>
+  <text id="subT" x="640" y="656" text-anchor="middle" font-size="42" font-weight="500" fill="#fff"></text>
+</g>
+<image id="logo" filter="url(#logoGlow)" href="assets/logo.png" x="28" y="16" width="56" height="60" opacity=".78"/>
+<text x="24" y="702" font-size="20" font-weight="400" fill="#7A4A2E" opacity=".85" id="disc">ภาพจำลองเพื่อประกอบการอธิบาย</text>
+</svg>
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const eo=x=>1-Math.pow(1-clamp(x),3), ei=x=>Math.pow(clamp(x),3), eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const back=x=>{x=clamp(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+// build wall: bricks 170x74, gap 16, rows offset
+const BW=170,BH=74,G=16; let wall='';
+wall+='<rect x="-300" y="-300" width="1900" height="1400" fill="#BFE6F2"/>';
+const bricks=[];
+for(let r=0;r<12;r++){ for(let c=-2;c<10;c++){
+  const x=-100+c*(BW+G)+(r%2)*((BW+G)/2), y=-90+r*(BH+G);
+  const sh=((r*7+c*13)%5); const cols=['#E9A58C','#E39A80','#EDAE96','#E6A088','#EBA990'];
+  wall+=`<rect x="${x}" y="${y}" width="${BW}" height="${BH}" rx="10" fill="${cols[sh]}" stroke="#C98068" stroke-width="3"/>`;
+  wall+=`<rect x="${x+8}" y="${y+7}" width="${BW-16}" height="10" rx="5" fill="#fff" opacity=".18"/>`;
+  bricks.push({x,y,r,c});
+}}
+// orange wavy "fat" lines in horizontal mortar gaps
+for(let r=0;r<12;r++){ const y=-90+r*(BH+G)+BH+G/2; let d=`M -300 ${y}`;
+  for(let x=-300;x<1700;x+=36){ d+=` q 9 -9 18 0 q 9 9 18 0`; }
+  wall+=`<path d="${d}" fill="none" stroke="#F2A33A" stroke-width="7" stroke-linecap="round" opacity=".8"/>`; }
+$('wall').innerHTML=wall;
+// targets: brick r=4,c=3 ; gap below r=4
+const bt=bricks.find(b=>b.r===4&&b.c===3); const BX=bt.x,BY=bt.y;
+for(const id of ['hlb','hlb2']){const e=$(id);e.setAttribute('x',BX-6);e.setAttribute('y',BY-6);e.setAttribute('width',BW+12);e.setAttribute('height',BH+12);}
+const GY=BY+BH; for(const id of ['hlg','hlg2']){const e=$(id);e.setAttribute('x',BX+20);e.setAttribute('y',GY-4);e.setAttribute('width',BW*2.2);e.setAttribute('height',G+8);}
+function arrow(id,x1,y1,x2,y2){const l=$(id);l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);}
+arrow('arrA',350,196,BX+BW/2,BY-8); arrow('arrB',860,196,BX+BW+120,GY+G/2-4);
+// ---- phase C builder ----
+const hs=(a,b)=>{let h=(a*374761393+b*668265263)>>>0;h=(h^(h>>>13))*1274126177>>>0;return ((h^(h>>>16))>>>0)/4294967295;};
+function panel(px,kind){
+  const PW=560,PY=120,PH=370,Z0=205,ZH=182; const dry=kind==='dry';
+  let o=`<g id="pn_${kind}">`;
+  o+=`<rect x="${px}" y="${PY}" width="${PW}" height="${PH}" rx="34" fill="#FFFDF8" stroke="${dry?'#B88A74':'#58B27A'}" stroke-width="6"/>`;
+  o+=`<rect x="${px+90}" y="${PY+14}" width="${PW-180}" height="54" rx="27" fill="${dry?'#B88A74':'#58B27A'}"/>`;
+  o+=`<text x="${px+PW/2}" y="${PY+53}" text-anchor="middle" font-size="34" font-weight="700" fill="#fff">${dry?'ผิวขาดความชุ่มชื้น':'ผิวชุ่มชื้นดี'}</text>`;
+  o+=`<clipPath id="cp_${kind}"><rect x="${px+20}" y="${Z0}" width="${PW-40}" height="${ZH}" rx="18"/></clipPath>`;
+  o+=`<g clip-path="url(#cp_${kind})"><rect x="${px}" y="${Z0}" width="${PW}" height="${ZH}" fill="${dry?'#EFE6DD':'#BFE6F2'}"/>`;
+  const BW2=110,BH2=46,G2=12;
+  for(let r=0;r<3;r++){ for(let c=-1;c<6;c++){
+    const x=px+10+c*(BW2+G2)+(r%2)*((BW2+G2)/2), y=Z0+r*(BH2+G2)+2;
+    const f=dry?['#D4A592','#CF9F8C','#D9AB98'][(r+c+9)%3]:['#E9A58C','#EDAE96','#E39A80'][(r+c+9)%3];
+    o+=`<rect x="${x}" y="${y}" width="${BW2}" height="${BH2}" rx="8" fill="${f}" stroke="${dry?'#B07F6A':'#C98068'}" stroke-width="2.5"/>`;
+    if(dry){ if(hs(r,c)>0.35){ const cx=x+20+hs(r,c+50)*60, cy=y+6; o+=`<path d="M${cx} ${cy} l 7 12 l -9 9 l 8 12" fill="none" stroke="#9A6450" stroke-width="2.5" stroke-linecap="round"/>`; } }
+    else o+=`<rect x="${x+6}" y="${y+5}" width="${BW2-12}" height="7" rx="3.5" fill="#fff" opacity=".2"/>`;
+  }}
+  for(let r=0;r<3;r++){ const y=Z0+r*(BH2+G2)+2+BH2+G2/2; let d=`M ${px} ${y}`;
+    if(dry){ for(let x=px;x<px+PW;x+=70){ if(hs(r,Math.floor(x/70))>0.6) d+=` M ${x} ${y} q 6 -6 12 0 q 6 6 12 0`; } o+=`<path d="${d}" fill="none" stroke="#F2A33A" stroke-width="5" stroke-linecap="round" opacity=".7"/>`; }
+    else { for(let x=px;x<px+PW;x+=24) d+=` q 6 -6 12 0 q 6 6 12 0`; o+=`<path d="${d}" fill="none" stroke="#F2A33A" stroke-width="6" stroke-linecap="round"/>`; } }
+  o+=`</g>`;
+  if(dry){ o+=`<g id="drops"></g><g id="flakes"></g>`; }
+  else { for(let i=0;i<5;i++){ const dx=px+60+i*100, dy=Z0+30+hs(i,3)*130; o+=`<path d="M${dx} ${dy-12} C ${dx+7} ${dy-2} ${dx+9} ${dy+4} ${dx} ${dy+7} C ${dx-9} ${dy+4} ${dx-7} ${dy-2} ${dx} ${dy-12}Z" fill="#6FC1E6" stroke="#fff" stroke-width="2" opacity=".9"/>`; } }
+  // chips
+  const chips=dry?[['ผิวแห้ง ตึง',0],['ลอกเป็นขุย',1],['หยาบสาก',2],['คัน / ระคายง่าย',3]]:[['ผิวนุ่มชุ่มชื้น',0],['น้ำไม่รั่วออกง่าย',2]];
+  for(const [txt,i] of chips){ const cx=px+20+(i%2)*(PW/2-10), cy=PY+PH-82+Math.floor(i/2)*40;
+    o+=`<g id="chip_${kind}_${i}" opacity="0"><rect x="${cx}" y="${cy}" width="${PW/2-30}" height="34" rx="17" fill="${dry?'#F6DCCF':'#D8F1E0'}" stroke="${dry?'#B88A74':'#58B27A'}" stroke-width="3"/><text x="${cx+(PW/2-30)/2}" y="${cy+25}" text-anchor="middle" font-size="24" font-weight="500" fill="${dry?'#7A4A2E':'#2F7A4C'}">${txt}</text></g>`; }
+  return o+'</g>';
+}
+$('C').innerHTML='<rect width="1280" height="720" fill="#FFF6E8"/><circle cx="1100" cy="90" r="240" fill="#FFE9C7" opacity=".6"/>'+panel(60,'dry')+panel(660,'ok')+`<text x="330" y="702" font-size="20" fill="#7A4A2E" opacity=".85">หากอาการมากหรือไม่หาย ควรปรึกษาแพทย์</text>`;
+const DZ0=205;
+function renderC(t){
+  const cT=clamp((t-8.0)/0.5); $('C').setAttribute('opacity',cT);
+  const ok=clamp((t-13.8)/0.5); $('pn_ok').setAttribute('opacity',0.3+0.7*ok); $('pn_dry').setAttribute('opacity',1-0.35*ok);
+  // dry panel: water drops escaping upward, flakes drifting
+  let dr='',fl='';
+  for(let i=0;i<6;i++){ const ph=((t*0.5+i/6)%1), dx=60+80+i*85+Math.sin(t*2+i)*6, dy=DZ0+170-ph*210; const op=Math.sin(ph*Math.PI)*0.9;
+    dr+=`<path transform="translate(${dx} ${dy}) scale(.9)" d="M0 -12 C 7 -2 9 4 0 7 C -9 4 -7 -2 0 -12Z" fill="#6FC1E6" stroke="#fff" stroke-width="2" opacity="${op.toFixed(2)}"/>`; }
+  for(let i=0;i<5;i++){ const ph=((t*0.22+i/5)%1), fx=60+70+i*100+Math.sin(t*1.5+i*2)*14, fy=DZ0-8+ph*120; const op=Math.sin(ph*Math.PI)*0.85;
+    fl+=`<path transform="translate(${fx} ${fy}) rotate(${t*60+i*40})" d="M-9 0 q 9 -7 18 0 q -9 5 -18 0z" fill="#FFF8F0" stroke="#C9A692" stroke-width="2" opacity="${op.toFixed(2)}"/>`; }
+  $('drops').innerHTML=dr; $('flakes').innerHTML=fl;
+  const dryAt=[11.0,11.5,12.0,12.5]; dryAt.forEach((a,i)=>$('chip_dry_'+i).setAttribute('opacity',clamp((t-a)/0.25)));
+  [14.3,14.8].forEach((a,i)=>$('chip_ok_'+(i?2:0)).setAttribute('opacity',clamp((t-a)/0.25)));
+  const sc=back((t-8.6)/0.6); $('sealClip').setAttribute('opacity',clamp((t-8.6)/0.2)); $('sealClip').setAttribute('transform',`translate(0,${(1-sc)*260+Math.sin(t*3)*5})`);
+}
+const SUBS=[[0.4,3.0,'มาดูกันว่าในผิวของเรามีอะไร'],[3.6,5.7,'ก้อนอิฐคือเซลล์ผิว'],[5.8,8.0,'ส่วนไขมันคือปูนที่ยึดอิฐไว้'],[8.4,11.0,'ถ้าผิวขาดความชุ่มชื้น ปูนจะแหว่ง น้ำรั่วออกง่าย'],[11.0,13.8,'อาจเห็นผิวแห้ง ตึง ลอกเป็นขุย หยาบสาก หรือคัน'],[14.0,16.0,'ผิวชุ่มชื้นดี ปูนเต็ม น้ำอยู่ในผิวได้นาน']];
+function render(t){
+  $('Bclip').setAttribute('opacity',1-clamp((t-7.9)/0.4));
+  // seal lens bob + fade out
+  const bob=Math.sin(t*3.2)*8, ph1=eo(t/0.6);
+  $('sealLens').setAttribute('transform',`translate(0,${bob+(1-ph1)*60})`); $('sealLens').setAttribute('opacity',ph1*(1-clamp((t-3.0)/0.4)));
+  $('skinCard').setAttribute('transform',`translate(${(1-eo((t-0.2)/0.6))*400},0)`);
+  $('A').setAttribute('opacity',1-clamp((t-3.6)/0.3));
+  // zoom circle from magnifier lens (approx 185,320+bob)
+  const zt=clamp((t-1.7)/1.7); const r=40+ei(zt)*1700; $('zc').setAttribute('r',t<1.7?0:r); $('zc').setAttribute('cy',289+bob);
+  // wall camera drift
+  const k=1.18-0.18*eo((t-2.6)/3.0); $('B').setAttribute('transform',`translate(640 360) scale(${k}) translate(-640 -360)`);
+  // highlights & tags
+  const aT=clamp((t-4.0)/0.4); $('tagA').setAttribute('opacity',aT*(1-clamp((t-5.7)/0.3))); $('hlBrick').setAttribute('opacity',aT*(0.75+0.25*Math.sin(t*9))*(1-clamp((t-5.7)/0.3)));
+  const bT=clamp((t-5.8)/0.4); $('tagB').setAttribute('opacity',bT); $('hlGap').setAttribute('opacity',bT*(0.75+0.25*Math.sin(t*9)));
+  // pointing seal bounce-in
+  const sp=back((t-3.7)/0.6), sb=Math.sin(t*3)*6;
+  $('sealPoint').setAttribute('transform',`translate(0,${(1-sp)*330+sb})`); $('sealPoint').setAttribute('opacity',clamp((t-3.7)/0.2));
+  // subtitle
+  let txt='',op=0; for(const [a,b,s] of SUBS){ if(t>=a&&t<b){txt=s;op=Math.min(1,(t-a)/0.15,(b-t)/0.15);} }
+  $('subT').textContent=txt; $('sub').setAttribute('opacity',op);
+  const w=Math.min(820,Math.max(300,txt.length*30+80)); $('subBg').setAttribute('width',w); $('subBg').setAttribute('x',60); $('subT').setAttribute('x',60+w/2);
+}
+const _r=render; render=function(t){_r(t);renderC(t);}; window.render=render; render(0);
+</script></body></html>

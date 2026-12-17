@@ -12,6 +12,11 @@ text{font-family:Kanit,sans-serif}
 <defs>
   <clipPath id="zoomClip"><circle id="zc" cx="171" cy="289" r="0"/></clipPath>
   <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+  <clipPath id="zoomClipD"><circle id="zcD" cx="540" cy="385" r="0"/></clipPath>
+  <clipPath id="dryClip"><rect id="dcr" x="-400" y="0" width="2200" height="1600"/></clipPath>
+  <clipPath id="okClip"><rect id="ocr" x="-400" y="-400" width="2200" height="0"/></clipPath>
+  <clipPath id="armClip"><rect x="180" y="310" width="720" height="150" rx="75"/></clipPath>
+  <linearGradient id="sheenG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity=".55"/></linearGradient>
   <filter id="logoGlow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#fff" flood-opacity=".95"/></filter>
 </defs>
 <!-- PHASE A: cream room with seal + skin card -->
@@ -49,6 +54,38 @@ text{font-family:Kanit,sans-serif}
 <!-- PHASE C: compare dry vs healthy skin -->
 <g id="C" opacity="0"></g>
 <image id="sealClip" href="assets/seal_clip.png" x="1070" y="520" width="180" height="196" opacity="0"/>
+<!-- PHASE D: apply lotion, gaps fill -->
+<g id="D1" opacity="0">
+  <rect width="1280" height="720" fill="#FFF6E8"/>
+  <circle cx="1100" cy="90" r="240" fill="#FFE9C7" opacity=".6"/><circle cx="120" cy="640" r="200" fill="#FFE1B8" opacity=".5"/>
+  <g id="armG">
+    <rect x="180" y="310" width="720" height="150" rx="75" fill="#F7C7A3" stroke="#D99A74" stroke-width="6"/>
+    <rect x="215" y="332" width="560" height="26" rx="13" fill="#fff" opacity=".22"/>
+    <g clip-path="url(#armClip)"><rect id="sheen" x="300" y="310" width="0" height="150" fill="url(#sheenG)"/></g>
+    <ellipse id="dollop" cx="430" cy="322" rx="0" ry="0" fill="#fff" stroke="#E4D9CF" stroke-width="4"/>
+    <g id="stars" opacity="0"></g>
+  </g>
+  <image id="tubeD" href="assets/product_tube.png" x="372" y="26" width="97" height="245"/>
+  <g id="handD" opacity="0">
+    <rect x="-190" y="-60" width="150" height="120" rx="40" fill="#E6B08A" stroke="#C98B66" stroke-width="4"/>
+    <rect x="-70" y="-58" width="104" height="26" rx="13" fill="#E6B08A" stroke="#C98B66" stroke-width="4"/>
+    <rect x="-70" y="-28" width="116" height="26" rx="13" fill="#E6B08A" stroke="#C98B66" stroke-width="4"/>
+    <rect x="-70" y="2" width="110" height="26" rx="13" fill="#E6B08A" stroke="#C98B66" stroke-width="4"/>
+    <rect x="-70" y="32" width="92" height="26" rx="13" fill="#E6B08A" stroke="#C98B66" stroke-width="4"/>
+    <rect x="-140" y="-90" width="84" height="30" rx="15" fill="#E6B08A" stroke="#C98B66" stroke-width="4" transform="rotate(-14 -100 -75)"/>
+  </g>
+</g>
+<g id="D2clip" clip-path="url(#zoomClipD)" opacity="0">
+  <g id="D2">
+    <g clip-path="url(#dryClip)"><g id="wallDry"></g></g>
+    <g clip-path="url(#okClip)"><g id="wallOk"></g></g>
+    <rect id="front" x="-400" y="-10" width="2200" height="14" rx="7" fill="#fff" opacity="0"/>
+    <g id="parts"></g>
+    <g id="drops2"></g>
+    <g id="chipsD"></g>
+  </g>
+</g>
+<image id="sealPointD" href="assets/seal_point.png" x="930" y="410" width="323" height="296" opacity="0"/>
 <!-- subtitles + disclaimer -->
 <g id="sub" opacity="0">
   <rect id="subBg" x="140" y="600" width="1000" height="80" rx="24" fill="#000" opacity=".55"/>
@@ -117,7 +154,7 @@ function panel(px,kind){
 $('C').innerHTML='<rect width="1280" height="720" fill="#FFF6E8"/><circle cx="1100" cy="90" r="240" fill="#FFE9C7" opacity=".6"/>'+panel(60,'dry')+panel(660,'ok')+`<text x="330" y="702" font-size="20" fill="#7A4A2E" opacity=".85">หากอาการมากหรือไม่หาย ควรปรึกษาแพทย์</text>`;
 const DZ0=205;
 function renderC(t){
-  const cT=clamp((t-8.0)/0.5); $('C').setAttribute('opacity',cT);
+  const cT=clamp((t-8.0)/0.5)*(1-clamp((t-16.0)/0.4)); $('C').setAttribute('opacity',cT);
   const ok=clamp((t-13.8)/0.5); $('pn_ok').setAttribute('opacity',0.3+0.7*ok); $('pn_dry').setAttribute('opacity',1-0.35*ok);
   // dry panel: water drops escaping upward, flakes drifting
   let dr='',fl='';
@@ -128,9 +165,71 @@ function renderC(t){
   $('drops').innerHTML=dr; $('flakes').innerHTML=fl;
   const dryAt=[11.0,11.5,12.0,12.5]; dryAt.forEach((a,i)=>$('chip_dry_'+i).setAttribute('opacity',clamp((t-a)/0.25)));
   [14.3,14.8].forEach((a,i)=>$('chip_ok_'+(i?2:0)).setAttribute('opacity',clamp((t-a)/0.25)));
-  const sc=back((t-8.6)/0.6); $('sealClip').setAttribute('opacity',clamp((t-8.6)/0.2)); $('sealClip').setAttribute('transform',`translate(0,${(1-sc)*260+Math.sin(t*3)*5})`);
+  const sc=back((t-8.6)/0.6); $('sealClip').setAttribute('opacity',clamp((t-8.6)/0.2)*(1-clamp((t-15.9)/0.3))); $('sealClip').setAttribute('transform',`translate(0,${(1-sc)*260+Math.sin(t*3)*5})`);
 }
-const SUBS=[[0.4,3.0,'มาดูกันว่าในผิวของเรามีอะไร'],[3.6,5.7,'ก้อนอิฐคือเซลล์ผิว'],[5.8,8.0,'ส่วนไขมันคือปูนที่ยึดอิฐไว้'],[8.4,11.0,'ถ้าผิวขาดความชุ่มชื้น ปูนจะแหว่ง น้ำรั่วออกง่าย'],[11.0,13.8,'อาจเห็นผิวแห้ง ตึง ลอกเป็นขุย หยาบสาก หรือคัน'],[14.0,16.0,'ผิวชุ่มชื้นดี ปูนเต็ม น้ำอยู่ในผิวได้นาน']];
+// ---- phase D ----
+function wallLayer(kind){
+  let o=''; const dry=kind==='dry';
+  o+=`<rect x="-400" y="-400" width="2200" height="1600" fill="${dry?'#EFE6DD':'#BFE6F2'}"/>`;
+  for(let r=0;r<12;r++){ for(let c=-2;c<10;c++){
+    const x=-100+c*(BW+G)+(r%2)*((BW+G)/2), y=-90+r*(BH+G);
+    const f=dry?['#D4A592','#CF9F8C','#D9AB98','#D1A18E','#D6A793'][(r*7+c*13+99)%5]:['#E9A58C','#E39A80','#EDAE96','#E6A088','#EBA990'][(r*7+c*13+99)%5];
+    o+=`<rect x="${x}" y="${y}" width="${BW}" height="${BH}" rx="10" fill="${f}" stroke="${dry?'#B07F6A':'#C98068'}" stroke-width="3"/>`;
+    if(dry){ if(hs(r+5,c+7)>0.3){ const cx=x+30+hs(r,c+90)*100; o+=`<path d="M${cx} ${y+4} l 9 16 l -11 12 l 10 16 l -6 14" fill="none" stroke="#9A6450" stroke-width="3" stroke-linecap="round"/>`; } }
+    else o+=`<rect x="${x+8}" y="${y+7}" width="${BW-16}" height="10" rx="5" fill="#fff" opacity=".2"/>`;
+  }}
+  for(let r=0;r<12;r++){ const y=-90+r*(BH+G)+BH+G/2; let d='';
+    if(dry){ for(let x=-300;x<1700;x+=90){ if(hs(r+2,Math.floor(x/90))>0.65) d+=` M ${x} ${y} q 9 -9 18 0 q 9 9 18 0`; } if(d) o+=`<path d="${d}" fill="none" stroke="#F2A33A" stroke-width="6" stroke-linecap="round" opacity=".7"/>`; }
+    else { d=`M -300 ${y}`; for(let x=-300;x<1700;x+=36) d+=` q 9 -9 18 0 q 9 9 18 0`; o+=`<path d="${d}" fill="none" stroke="#F2A33A" stroke-width="7" stroke-linecap="round" opacity=".85"/>`; } }
+  return o;
+}
+$('wallDry').innerHTML=wallLayer('dry'); $('wallOk').innerHTML=wallLayer('ok');
+const star=(x,y,r,o)=>`<path transform="translate(${x} ${y})" d="M0 ${-r} Q ${r*.18} ${-r*.18} ${r} 0 Q ${r*.18} ${r*.18} 0 ${r} Q ${-r*.18} ${r*.18} ${-r} 0 Q ${-r*.18} ${-r*.18} 0 ${-r}Z" fill="#fff" stroke="#FFC83D" stroke-width="2" opacity="${o}"/>`;
+const dropP=(f,sc)=>`<path transform="scale(${sc})" d="M0 -12 C 7 -2 9 4 0 7 C -9 4 -7 -2 0 -12Z" fill="${f}" stroke="#fff" stroke-width="2"/>`;
+$('chipsD').innerHTML=[[110,'#D9B43A','น้ำมันมะกอก',230],[360,'#F4C77A','น้ำมันรำข้าว',230],[610,'#F2A33A','สารคล้ายเซราไมด์',330]].map(([x,c,t,w],i)=>`<g id="dchip${i}" opacity="0"><rect x="${x}" y="30" width="${w}" height="56" rx="28" fill="#fff" stroke="${c}" stroke-width="6"/><g transform="translate(${x+34} 58) scale(1.4)">${i<2?dropP(c,1):'<rect x="-14" y="-8" width="28" height="16" rx="8" fill="#F2A33A"/>'}</g><text x="${x+w/2+16}" y="68" text-anchor="middle" font-size="30" font-weight="700" fill="#5B3420">${t}</text></g>`).join('');
+const fillY=t=>-80+860*clamp((t-22.8)/4.2);
+function renderD(t){
+  const d1=clamp((t-16.0)/0.4)*(1-clamp((t-22.3)/0.3));
+  $('D1').setAttribute('opacity',d1);
+  const zd=clamp((t-21.0)/1.5); $('zcD').setAttribute('r',t<21.0?0:30+ei(zd)*1700);
+  $('D1').setAttribute('transform',`translate(540 385) scale(${1+0.5*ei(clamp((t-21.0)/1.5))}) translate(-540 -385)`);
+  $('D2clip').setAttribute('opacity',t>=21.0?1:0);
+  // tube
+  const tin=back((t-16.4)/0.6), tout=ei(clamp((t-18.0)/0.6)); const sq=clamp((t-17.2)/0.2)*(1-clamp((t-17.8)/0.2));
+  $('tubeD').setAttribute('transform',`translate(0 ${(1-tin)*-300 - tout*320}) rotate(${Math.sin(t*14)*sq*1.5} 420 150)`);
+  // dollop
+  const dgrow=eo((t-17.4)/0.5), dshr=eo((t-18.1)/1.5); const rx=44*dgrow*(1-dshr);
+  $('dollop').setAttribute('rx',Math.max(0,rx)); $('dollop').setAttribute('ry',Math.max(0,rx*0.55));
+  // hand + sheen
+  const p1=eio((t-18.0)/1.8); const hx=330+520*p1; const hOp=clamp((t-17.9)/0.2)*(1-clamp((t-20.0)/0.5));
+  $('handD').setAttribute('opacity',hOp); $('handD').setAttribute('transform',`translate(${hx} ${385-clamp((t-19.8)/0.7)*40})`);
+  $('sheen').setAttribute('width',Math.max(0,(hx-120)-300)*(t>=18?1:0)+(t>19.8?520+300-(hx-120)+0:0));
+  // twinkle on arm
+  const stT=clamp((t-19.9)/0.4); $('stars').setAttribute('opacity',stT);
+  $('stars').innerHTML=star(420,350,16+5*Math.sin(t*6),1)+star(620,420,12+4*Math.sin(t*6+2),1)+star(780,352,18+5*Math.sin(t*6+4),1);
+  // wall fill
+  const fy=fillY(t); $('ocr').setAttribute('height',Math.max(0,fy+400)); $('dcr').setAttribute('y',fy);
+  const gate=clamp((t-22.6)/0.3)*(1-clamp((t-27.2)/0.4));
+  $('front').setAttribute('y',fy-7); $('front').setAttribute('opacity',gate*0.5);
+  const k=1.12-0.12*eo((t-21.5)/5.5); $('D2').setAttribute('transform',`translate(640 360) scale(${k}) translate(-640 -360)`);
+  // particles raining into the front
+  let pr='';
+  for(let i=0;i<20;i++){ const ph=(t*0.9+i/20)%1, dd=300*(1-ph); const y=fy-dd, x=60+((i*61+17)%1160)+Math.sin(t*3+i)*10; const op=gate*clamp(dd/50)*0.95;
+    if(op<=0.02) continue; const ty=i%3;
+    if(ty===0) pr+=`<g transform="translate(${x} ${y})" opacity="${op.toFixed(2)}">${dropP('#D9B43A',1.5)}</g>`;
+    else if(ty===1) pr+=`<g transform="translate(${x} ${y})" opacity="${op.toFixed(2)}">${dropP('#F4C77A',1.5)}</g>`;
+    else pr+=`<g transform="translate(${x} ${y})" opacity="${op.toFixed(2)}"><rect x="-17" y="-10" width="34" height="20" rx="10" fill="#F2A33A" stroke="#fff" stroke-width="2"/><circle cx="-6" cy="-2" r="2.2" fill="#5B3420"/><circle cx="6" cy="-2" r="2.2" fill="#5B3420"/><path d="M-5 3 q 5 5 10 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>`; }
+  $('parts').innerHTML=pr;
+  [22.8,23.6,24.4].forEach((a,i)=>$('dchip'+i).setAttribute('opacity',clamp((t-a)/0.3)*(1-clamp((t-27.6)/0.4))));
+  // final: water drops + sparkles in healthy wall
+  const fin=clamp((t-27.2)/0.6); let dp='';
+  if(fin>0){ for(let i=0;i<9;i++){ const x=150+i*130+hs(i,1)*40, y=170+hs(i,2)*380; dp+=`<g transform="translate(${x} ${y})" opacity="${fin}">${dropP('#6FC1E6',1.7)}</g>`; if(i%2===0) dp+=star(x+30,y-26,10+4*Math.sin(t*5+i),fin); } }
+  $('drops2').innerHTML=dp;
+  // seal D
+  const sp=back((t-16.6)/0.6), sb=Math.sin(t*3)*6;
+  $('sealPointD').setAttribute('transform',`translate(0 ${(1-sp)*330+sb})`); $('sealPointD').setAttribute('opacity',clamp((t-16.6)/0.2));
+}
+const SUBS=[[0.4,3.0,'มาดูกันว่าในผิวของเรามีอะไร'],[3.6,5.7,'ก้อนอิฐคือเซลล์ผิว'],[5.8,8.0,'ส่วนไขมันคือปูนที่ยึดอิฐไว้'],[8.4,11.0,'ถ้าผิวขาดความชุ่มชื้น ปูนจะแหว่ง น้ำรั่วออกง่าย'],[11.0,13.8,'อาจเห็นผิวแห้ง ตึง ลอกเป็นขุย หยาบสาก หรือคัน'],[14.0,16.0,'ผิวชุ่มชื้นดี ปูนเต็ม น้ำอยู่ในผิวได้นาน'],[16.4,21.0,'พอคุณพ่อคุณแม่ทาโลชั่นให้น้อง...'],[22.8,25.4,'น้ำมันดีๆ จากมะกอกและรำข้าว'],[25.4,27.6,'กับสารคล้ายเซราไมด์ เข้าไปเติมช่องว่าง'],[27.8,31.0,'ปูนเต็มแล้ว น้ำอยู่ในผิวได้นานขึ้น ผิวนุ่มชุ่มชื้น']];
 function render(t){
   $('Bclip').setAttribute('opacity',1-clamp((t-7.9)/0.4));
   // seal lens bob + fade out
@@ -151,7 +250,7 @@ function render(t){
   // subtitle
   let txt='',op=0; for(const [a,b,s] of SUBS){ if(t>=a&&t<b){txt=s;op=Math.min(1,(t-a)/0.15,(b-t)/0.15);} }
   $('subT').textContent=txt; $('sub').setAttribute('opacity',op);
-  const w=Math.min(820,Math.max(300,txt.length*30+80)); $('subBg').setAttribute('width',w); $('subBg').setAttribute('x',60); $('subT').setAttribute('x',60+w/2);
+  const fs=Math.min(42,1500/Math.max(1,txt.length)); $('subT').setAttribute('font-size',fs); const w=Math.min(860,Math.max(300,txt.length*0.52*fs+70)); $('subBg').setAttribute('width',w); $('subBg').setAttribute('x',60); $('subT').setAttribute('x',60+w/2);
 }
-const _r=render; render=function(t){_r(t);renderC(t);}; window.render=render; render(0);
+const _r=render; render=function(t){_r(t);renderC(t);renderD(t);}; window.render=render; render(0);
 </script></body></html>
