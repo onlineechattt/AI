@@ -12,6 +12,7 @@ text{font-family:Kanit,sans-serif}
 <defs>
   <clipPath id="zoomClip"><circle id="zc" cx="171" cy="289" r="0"/></clipPath>
   <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="logoGlow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#fff" flood-opacity=".95"/></filter>
 </defs>
 <!-- PHASE A: cream room with seal + skin card -->
 <g id="A">
@@ -53,6 +54,7 @@ text{font-family:Kanit,sans-serif}
   <rect id="subBg" x="140" y="600" width="1000" height="80" rx="24" fill="#000" opacity=".55"/>
   <text id="subT" x="640" y="656" text-anchor="middle" font-size="42" font-weight="500" fill="#fff"></text>
 </g>
+<image id="logo" filter="url(#logoGlow)" href="assets/logo.png" x="28" y="16" width="56" height="60" opacity=".78"/>
 <text x="24" y="702" font-size="20" font-weight="400" fill="#7A4A2E" opacity=".85" id="disc">ภาพจำลองเพื่อประกอบการอธิบาย</text>
 </svg>
 <script>
