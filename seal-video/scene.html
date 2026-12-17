@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Kanit;font-weight:400;src:url(fonts/Kanit-Regular.ttf)}
+@font-face{font-family:Kanit;font-weight:500;src:url(fonts/Kanit-Medium.ttf)}
+@font-face{font-family:Kanit;font-weight:700;src:url(fonts/Kanit-Bold.ttf)}
+html,body{margin:0;background:#000}
+svg{display:block;width:1280px;height:720px}
+text{font-family:Kanit,sans-serif}
+</style></head><body>
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+  <clipPath id="zoomClip"><circle id="zc" cx="171" cy="289" r="0"/></clipPath>
+  <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+<!-- PHASE A: cream room with seal + skin card -->
+<g id="A">
+  <rect width="1280" height="720" fill="#FFF6E8"/>
+  <circle cx="1100" cy="120" r="260" fill="#FFE9C7" opacity=".6"/>
+  <circle cx="1230" cy="640" r="200" fill="#FFE1B8" opacity=".5"/>
+  <g id="skinCard">
+    <rect x="720" y="170" width="440" height="330" rx="36" fill="#F7C7A3" stroke="#D99A74" stroke-width="6"/>
+    <rect x="745" y="195" width="390" height="40" rx="20" fill="#FFFFFF" opacity=".25"/>
+    <text x="940" y="350" text-anchor="middle" font-size="54" font-weight="700" fill="#8A4B2D">ผิวของเรา</text>
+    <text x="940" y="410" text-anchor="middle" font-size="30" font-weight="400" fill="#8A4B2D">ซูมเข้าไปดูกัน!</text>
+  </g>
+  <image id="sealLens" href="assets/seal_lens.png" x="90" y="170" width="437" height="402"/>
+</g>
+<!-- PHASE B: brick wall (revealed through lens circle) -->
+<g id="Bclip" clip-path="url(#zoomClip)">
+  <g id="B">
+    <g id="wall"></g>
+    <g id="hlBrick" opacity="0"><rect id="hlb" rx="10" fill="none" stroke="#fff" stroke-width="16"/><rect id="hlb2" rx="10" fill="none" stroke="#FFB300" stroke-width="8"/></g>
+    <g id="hlGap" opacity="0"><rect id="hlg" rx="6" fill="none" stroke="#fff" stroke-width="12"/><rect id="hlg2" rx="6" fill="none" stroke="#FFB300" stroke-width="5"/></g>
+    <g id="tagA" opacity="0">
+      <line id="arrA" stroke="#7A4A2E" stroke-width="7" stroke-linecap="round"/>
+      <rect id="tA" x="90" y="110" width="520" height="86" rx="43" fill="#FFD966" stroke="#7A4A2E" stroke-width="6"/>
+      <text x="350" y="170" text-anchor="middle" font-size="46" font-weight="700" fill="#5B3420">เซลล์ผิว = ก้อนอิฐ</text>
+    </g>
+    <g id="tagB" opacity="0">
+      <line id="arrB" stroke="#7A4A2E" stroke-width="7" stroke-linecap="round"/>
+      <rect x="640" y="110" width="560" height="86" rx="43" fill="#FFF" stroke="#E08A1E" stroke-width="6"/>
+      <text x="920" y="170" text-anchor="middle" font-size="46" font-weight="700" fill="#B8620F">ไขมัน = ปูนที่ยึดอิฐไว้</text>
+    </g>
+    <image id="sealPoint" href="assets/seal_point.png" x="930" y="410" width="323" height="296"/>
+  </g>
+</g>
+<!-- subtitles + disclaimer -->
+<g id="sub" opacity="0">
+  <rect id="subBg" x="140" y="600" width="1000" height="80" rx="24" fill="#000" opacity=".55"/>
+  <text id="subT" x="640" y="656" text-anchor="middle" font-size="42" font-weight="500" fill="#fff"></text>
+</g>
+<text x="24" y="702" font-size="20" font-weight="400" fill="#7A4A2E" opacity=".85" id="disc">ภาพจำลองเพื่อประกอบการอธิบาย</text>
+</svg>
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const eo=x=>1-Math.pow(1-clamp(x),3), ei=x=>Math.pow(clamp(x),3), eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const back=x=>{x=clamp(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+// build wall: bricks 170x74, gap 16, rows offset
+const BW=170,BH=74,G=16; let wall='';
+wall+='<rect x="-300" y="-300" width="1900" height="1400" fill="#BFE6F2"/>';
+const bricks=[];
+for(let r=0;r<12;r++){ for(let c=-2;c<10;c++){
+  const x=-100+c*(BW+G)+(r%2)*((BW+G)/2), y=-90+r*(BH+G);
+  const sh=((r*7+c*13)%5); const cols=['#E9A58C','#E39A80','#EDAE96','#E6A088','#EBA990'];
+  wall+=`<rect x="${x}" y="${y}" width="${BW}" height="${BH}" rx="10" fill="${cols[sh]}" stroke="#C98068" stroke-width="3"/>`;
+  wall+=`<rect x="${x+8}" y="${y+7}" width="${BW-16}" height="10" rx="5" fill="#fff" opacity=".18"/>`;
+  bricks.push({x,y,r,c});
+}}
+// orange wavy "fat" lines in horizontal mortar gaps
+for(let r=0;r<12;r++){ const y=-90+r*(BH+G)+BH+G/2; let d=`M -300 ${y}`;
+  for(let x=-300;x<1700;x+=36){ d+=` q 9 -9 18 0 q 9 9 18 0`; }
+  wall+=`<path d="${d}" fill="none" stroke="#F2A33A" stroke-width="7" stroke-linecap="round" opacity=".8"/>`; }
+$('wall').innerHTML=wall;
+// targets: brick r=4,c=3 ; gap below r=4
+const bt=bricks.find(b=>b.r===4&&b.c===3); const BX=bt.x,BY=bt.y;
+for(const id of ['hlb','hlb2']){const e=$(id);e.setAttribute('x',BX-6);e.setAttribute('y',BY-6);e.setAttribute('width',BW+12);e.setAttribute('height',BH+12);}
+const GY=BY+BH; for(const id of ['hlg','hlg2']){const e=$(id);e.setAttribute('x',BX+20);e.setAttribute('y',GY-4);e.setAttribute('width',BW*2.2);e.setAttribute('height',G+8);}
+function arrow(id,x1,y1,x2,y2){const l=$(id);l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);}
+arrow('arrA',350,196,BX+BW/2,BY-8); arrow('arrB',860,196,BX+BW+120,GY+G/2-4);
+const SUBS=[[0.4,3.0,'มาดูกันว่าในผิวของเรามีอะไร'],[3.6,5.7,'ก้อนอิฐคือเซลล์ผิว'],[5.8,8.0,'ส่วนไขมันคือปูนที่ยึดอิฐไว้']];
+function render(t){
+  // seal lens bob + fade out
+  const bob=Math.sin(t*3.2)*8, ph1=eo(t/0.6);
+  $('sealLens').setAttribute('transform',`translate(0,${bob+(1-ph1)*60})`); $('sealLens').setAttribute('opacity',ph1*(1-clamp((t-3.0)/0.4)));
+  $('skinCard').setAttribute('transform',`translate(${(1-eo((t-0.2)/0.6))*400},0)`);
+  $('A').setAttribute('opacity',1-clamp((t-3.6)/0.3));
+  // zoom circle from magnifier lens (approx 185,320+bob)
+  const zt=clamp((t-1.7)/1.7); const r=40+ei(zt)*1700; $('zc').setAttribute('r',t<1.7?0:r); $('zc').setAttribute('cy',289+bob);
+  // wall camera drift
+  const k=1.18-0.18*eo((t-2.6)/3.0); $('B').setAttribute('transform',`translate(640 360) scale(${k}) translate(-640 -360)`);
+  // highlights & tags
+  const aT=clamp((t-4.0)/0.4); $('tagA').setAttribute('opacity',aT*(1-clamp((t-5.7)/0.3))); $('hlBrick').setAttribute('opacity',aT*(0.75+0.25*Math.sin(t*9))*(1-clamp((t-5.7)/0.3)));
+  const bT=clamp((t-5.8)/0.4); $('tagB').setAttribute('opacity',bT); $('hlGap').setAttribute('opacity',bT*(0.75+0.25*Math.sin(t*9)));
+  // pointing seal bounce-in
+  const sp=back((t-3.7)/0.6), sb=Math.sin(t*3)*6;
+  $('sealPoint').setAttribute('transform',`translate(0,${(1-sp)*330+sb})`); $('sealPoint').setAttribute('opacity',clamp((t-3.7)/0.2));
+  // subtitle
+  let txt='',op=0; for(const [a,b,s] of SUBS){ if(t>=a&&t<b){txt=s;op=Math.min(1,(t-a)/0.15,(b-t)/0.15);} }
+  $('subT').textContent=txt; $('sub').setAttribute('opacity',op);
+  const w=Math.min(820,Math.max(300,txt.length*30+80)); $('subBg').setAttribute('width',w); $('subBg').setAttribute('x',60); $('subT').setAttribute('x',60+w/2);
+}
+window.render=render; render(0);
+</script></body></html>
