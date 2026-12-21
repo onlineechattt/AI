@@ -308,13 +308,13 @@ render=function(T){
   $('logo').setAttribute('opacity',0.78*clamp((T-6.6)/0.5));
   // closing
   const clIn=clamp((T-65.0)/0.8); $('CL').setAttribute('opacity',clIn); $('CL').setAttribute('display',clIn<=0?'none':'inline');
-  $('CLc').setAttribute('opacity',1-clamp((T-79.3)/0.6));
+  $('CLc').setAttribute('opacity',1-clamp((T-81.3)/0.6));
   $('clBox').setAttribute('transform',`translate(${(1-back((T-65.3)/0.8))*-420} 0)`);
   $('clTube').setAttribute('transform',`translate(${(1-back((T-65.6)/0.8))*-520} 0)`);
   $('clName').setAttribute('opacity',clamp((T-66.3)/0.5));
   $('clBadge').setAttribute('opacity',clamp((T-67.6)/0.5)); $('clUse').setAttribute('opacity',clamp((T-70.6)/0.5)); $('clWarn').setAttribute('opacity',0.85*clamp((T-72.2)/0.5));
   const csp=back((T-66.6)/0.6); $('clSeal').setAttribute('transform',`translate(0 ${(1-csp)*260+Math.sin(T*3)*5})`);
-  if(T<7||T>=65){ if(T>=75.4&&T<79.4) setSub('ทาโลชั่นทุกวัน ผิวชุ่มชื้นไปด้วยกันนะ!',Math.min(1,(T-75.4)/0.2,(79.4-T)/0.2)); else setSub('',0); }
+  if(T<7||T>=65){ if(T>=77.9&&T<81.3) setSub('ทาโลชั่นทุกวัน ผิวชุ่มชื้นไปด้วยกันนะ!',Math.min(1,(T-77.9)/0.2,(81.3-T)/0.2)); else setSub('',0); }
 };
 window.render=render; render(0);
 </script></body></html>
