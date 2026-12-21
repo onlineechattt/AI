@@ -895,7 +895,7 @@ SC['22b']=()=>{
   c+=`<g filter="url(#dof)"><rect x="900" y="120" width="170" height="380" fill="#ffe6b0" stroke="#3e2414" stroke-width="12"/>${nont({x:985,y:500,s:0.42,expr:'calm',walk:true,bag:true,flip:true})}</g>`;
   c+=paint(`<rect x="0" y="470" width="1280" height="250" fill="#8a5a34" stroke="${INK}" stroke-width="4"/><rect x="0" y="456" width="1280" height="22" fill="#b07a48" stroke="${INK}" stroke-width="3"/>`+[540,610,680].map(y=>`<path d="M0,${y} L1280,${y}" stroke="#6e4426" stroke-width="2" opacity=".6"/>`).join(''));
   c+=paint(`<path d="M120,470 Q140,380 260,384 L560,384 Q640,388 650,470Z" fill="#ffe27f" stroke="${INK}" stroke-width="4"/><path d="M150,440 L630,440 M170,410 L600,410" stroke="#f3c94e" stroke-width="4" stroke-dasharray="10 10"/><path d="M140,470 Q160,430 260,428 L640,430" stroke="#f0cf6a" stroke-width="6" fill="none"/>`);
-  c+=ink(`<g transform="translate(790,470)">${balmJar(1.9)}</g>`);
+  c+=`<ellipse cx="764" cy="470" rx="62" ry="9" fill="#000" opacity=".35" filter="url(#soft4)"/><image href="photos/balm_tube_style.png" x="700" y="226" width="125" height="240"/>`;
   c+=`<polygon points="1280,0 1280,300 700,720 300,720" fill="#ffd9a0" opacity=".22" filter="url(#blur18)"/>`;
   return fin2(c,'');
 };

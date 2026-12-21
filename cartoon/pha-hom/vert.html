@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Kanit;font-weight:700;src:url(fonts/Kanit-Bold.ttf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#111}
+#bg{position:absolute;inset:-80px;width:1240px;height:2080px;object-fit:cover;filter:blur(38px) brightness(.5)}
+#fg{position:absolute;left:0;width:1080px;overflow:hidden}
+#fg img{position:absolute;top:0}
+#sub{position:absolute;left:60px;right:60px;top:1470px;text-align:center;font-family:Kanit;font-weight:700;font-size:62px;line-height:1.25;color:#fff;
+ -webkit-text-stroke:12px #0d0907;paint-order:stroke fill;text-shadow:0 4px 10px #0008}
+</style></head><body><img id="bg"><div id="fg"><img id="fgi"></div><div id="sub"></div>
+<script>
+function setV(src,mode,cx,sub,n){
+  document.getElementById('sub').style.top=((n===12||n===1)?'250px':'1470px');
+  const R={crop:405,fit:810,full:1280}[mode], sc=1080/R, h=720*sc, top=(1920-h)/2;
+  bg.src=src; fgi.src=src;
+  const fg=document.getElementById('fg'); fg.style.top=top+'px'; fg.style.height=h+'px';
+  fgi.style.width=(1280*sc)+'px'; fgi.style.height=h+'px'; fgi.style.left=(-(cx-R/2)*sc)+'px';
+  document.getElementById('sub').textContent=sub||'';
+  return Promise.all([bg,fgi].map(i=>i.decode()));
+}
+</script></body></html>
