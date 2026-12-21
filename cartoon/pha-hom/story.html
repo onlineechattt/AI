@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Kanit;font-weight:400;src:url(fonts/Kanit-Regular.ttf)}
+@font-face{font-family:Kanit;font-weight:500;src:url(fonts/Kanit-Medium.ttf)}
+@font-face{font-family:Kanit;font-weight:700;src:url(fonts/Kanit-Bold.ttf)}
+html,body{margin:0;background:#000}
+svg{display:block}
+</style></head>
+<body>
+<svg id="v" width="1280" height="720" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const INK='#221c24';
+const S=`stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`;
+const SKIN='#dfa77a', SKIN_SH='#c98e64';
+
+const DEFS=`<defs>
+ <filter id="grain" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4"/>
+  <feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.28  0 0 0 0 0.2  0 0 0 0.10 0"/>
+ </filter>
+ <filter id="ghost" x="-30%" y="-30%" width="160%" height="160%">
+  <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/>
+  <feColorMatrix in="b" values="0 0 0 0 0.75  0 0 0 0 0.9  0 0 0 0 1  0 0 0 0.9 0" result="glow"/>
+  <feGaussianBlur in="SourceGraphic" stdDeviation="1.2" result="s"/>
+  <feMerge><feMergeNode in="glow"/><feMergeNode in="s"/></feMerge>
+ </filter>
+ <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+ <filter id="soft4"><feGaussianBlur stdDeviation="4"/></filter>
+ <linearGradient id="ghostFade" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#fff"/><stop offset="0.72" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+ </linearGradient>
+ <mask id="ghostMask" maskContentUnits="userSpaceOnUse"><rect x="-200" y="-640" width="400" height="640" fill="url(#ghostFade)"/></mask>
+ <radialGradient id="vig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#2a1608" stop-opacity="0.55"/></radialGradient>
+ <radialGradient id="memVig" cx="0.5" cy="0.48" r="0.62"><stop offset="0.6" stop-color="#fff3d6" stop-opacity="0"/><stop offset="1" stop-color="#fff3d6" stop-opacity="1"/></radialGradient>
+ <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#dff2ff" stop-opacity="0.9"/><stop offset="1" stop-color="#bfe3ff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="warmGlow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd59a" stop-opacity="0.75"/><stop offset="1" stop-color="#ffb46b" stop-opacity="0"/></radialGradient>
+ <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f86c4"/><stop offset="0.45" stop-color="#c9a2c8"/><stop offset="0.8" stop-color="#f3b08a"/><stop offset="1" stop-color="#f7c98f"/></linearGradient>
+ <linearGradient id="eve" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6b878"/><stop offset="1" stop-color="#ffe0a8"/></linearGradient>
+ <pattern id="flower" width="22" height="22" patternUnits="userSpaceOnUse">
+  <rect width="22" height="22" fill="#f4c3d2"/>
+  <g fill="#fff" opacity=".9"><circle cx="6" cy="6" r="2.2"/><circle cx="3.5" cy="6" r="1.3"/><circle cx="8.5" cy="6" r="1.3"/><circle cx="6" cy="3.5" r="1.3"/><circle cx="6" cy="8.5" r="1.3"/></g>
+  <circle cx="6" cy="6" r="1" fill="#e98aa6"/>
+  <g fill="#e898b0"><circle cx="17" cy="16" r="2"/></g>
+ </pattern>
+</defs>`;
+
+// ---------- characters ----------
+function hexEye(x,y){return `<polygon points="${x-5},${y-8} ${x+5},${y-8} ${x+8},${y} ${x+5},${y+8} ${x-5},${y+8} ${x-8},${y}" fill="#2d2240"/>`}
+function nontFace(expr){
+  const L='stroke="'+INK+'" stroke-width="3.2" fill="none" stroke-linecap="round"';
+  let e='';
+  switch(expr){
+   case 'ask': e=hexEye(-34,2)+hexEye(34,2)+`<path d="M-50,-30 Q-36,-40 -20,-33" ${L}/><path d="M20,-33 Q36,-40 50,-30" ${L}/><ellipse cx="0" cy="54" rx="9" ry="8" fill="#8e2f3f" stroke="${INK}" stroke-width="2.5"/>`;break;
+   case 'tired': e=hexEye(-34,4)+hexEye(34,4)+`<path d="M-52,-14 L-20,-22" ${L}/><path d="M20,-22 L52,-14" ${L}/><path d="M-46,22 Q-34,28 -22,22" stroke="#9b6a4c" stroke-width="2.5" fill="none"/><path d="M22,22 Q34,28 46,22" stroke="#9b6a4c" stroke-width="2.5" fill="none"/><path d="M-14,58 Q0,50 14,58" ${L}/>`;break;
+   case 'serious': e=hexEye(-34,4)+hexEye(34,4)+`<path d="M-52,-26 L-18,-14" ${L} stroke-width="4"/><path d="M18,-14 L52,-26" ${L} stroke-width="4"/><path d="M-12,54 L12,54" ${L}/>`;break;
+   case 'warm': e=`<path d="M-46,6 Q-34,-6 -22,6" ${L}/><path d="M22,6 Q34,-6 46,6" ${L}/><path d="M-50,-26 Q-36,-32 -22,-27" ${L}/><path d="M22,-27 Q36,-32 50,-26" ${L}/><path d="M-18,50 Q0,62 18,50" ${L}/>`;break;
+   case 'warmTear': e=`<path d="M-46,6 Q-34,-6 -22,6" ${L}/><path d="M22,6 Q34,-6 46,6" ${L}/><path d="M-50,-24 Q-36,-30 -22,-25" ${L}/><path d="M22,-25 Q36,-30 50,-24" ${L}/><path d="M-18,50 Q0,62 18,50" ${L}/><ellipse cx="-34" cy="16" rx="12" ry="4" fill="#e87a7a" opacity=".5"/><ellipse cx="34" cy="16" rx="12" ry="4" fill="#e87a7a" opacity=".5"/>`;break;
+   case 'laugh': e=`<path d="M-46,-4 L-28,4 L-46,12" ${L}/><path d="M46,-4 L28,4 L46,12" ${L}/><path d="M-50,-26 Q-36,-32 -22,-27" ${L}/><path d="M22,-27 Q36,-32 50,-26" ${L}/><path d="M-24,40 Q0,42 24,40 Q20,74 0,74 Q-20,74 -24,40Z" fill="#b8323f" stroke="${INK}" stroke-width="3"/><ellipse cx="0" cy="66" rx="11" ry="6" fill="#f08a9a"/><path d="M-56,8 q-4,10 0,14 q4,-4 0,-14" fill="#5aa6e0"/><path d="M56,8 q4,10 0,14 q-4,-4 0,-14" fill="#5aa6e0"/>`;break;
+   default: e=hexEye(-34,2)+hexEye(34,2)+`<path d="M-50,-24 L-20,-26" ${L}/><path d="M20,-26 L50,-24" ${L}/><path d="M-14,54 Q0,58 14,54" ${L}/>`;
+  }
+  return e;
+}
+function arm(x1,y1,x2,y2,x3,y3,skin){
+  return `<path d="M${x1},${y1} Q${x2},${y2} ${x3},${y3}" stroke="${INK}" stroke-width="31" fill="none" stroke-linecap="round"/>
+  <path d="M${x1},${y1} Q${x2},${y2} ${x3},${y3}" stroke="${skin}" stroke-width="24" fill="none" stroke-linecap="round"/>
+  <circle cx="${x3}" cy="${y3}" r="17" fill="${skin}" stroke="${INK}" stroke-width="3.5"/>`;
+}
+// Nont. origin = between feet. arms: 'down' | 'holdR' | 'pointR'
+function nont({x,y,s=1,expr='calm',arms='down',tilt=0,item='',legs=true,flip=false}){
+  let g='';
+  if(legs){
+    g+=`<path d="M-72,-212 L-70,-28 L-8,-28 L-2,-150 L2,-150 L8,-28 L70,-28 L72,-212 Z" fill="#4c6185" ${S}/>`;
+    g+=`<path d="M-76,-2 L-76,-22 Q-74,-36 -50,-36 L-8,-36 L-6,-2 Z" fill="#6e4024" ${S}/>`;
+    g+=`<path d="M76,-2 L76,-22 Q74,-36 50,-36 L8,-36 L6,-2 Z" fill="#6e4024" ${S}/>`;
+  }
+  // arms behind shirt
+  let la=arm(-92,-380,-138,-300,-130,-210,SKIN);
+  let ra= arms==='holdR' ? arm(92,-380,150,-290,78,-318,SKIN)
+        : arms==='pointR'? arm(92,-380,170,-360,215,-372,SKIN)
+        : arm(92,-380,138,-300,130,-210,SKIN);
+  g+=la+ra;
+  // sleeves
+  g+=`<path d="M-96,-420 Q-140,-400 -150,-330 L-112,-318 L-92,-360 Z" fill="#f4efe0" stroke="#2b2c4a" stroke-width="7" stroke-linejoin="round"/>`;
+  g+=`<path d="M96,-420 Q140,-400 150,-330 L112,-318 L92,-360 Z" fill="#f4efe0" stroke="#2b2c4a" stroke-width="7" stroke-linejoin="round"/>`;
+  // shirt
+  g+=`<path d="M-96,-422 Q-104,-310 -90,-200 Q0,-192 90,-200 Q104,-310 96,-422 Q0,-440 -96,-422Z" fill="#f4efe0" ${S}/>`;
+  g+=`<path d="M60,-428 Q96,-420 96,-422 Q104,-310 90,-200 Q70,-198 56,-198 Q74,-310 60,-428Z" fill="#e0d9c6"/>`;
+  g+=`<rect x="-58" y="-350" width="116" height="12" rx="6" fill="#d6a535"/><rect x="-38" y="-326" width="76" height="4" rx="2" fill="#c49a32"/>`;
+  // neck + collar
+  g+=`<path d="M-26,-446 L-26,-424 Q0,-412 26,-424 L26,-446Z" fill="${SKIN_SH}"/>`;
+  g+=`<path d="M-32,-428 Q0,-408 32,-428" stroke="#e7dfcc" stroke-width="8" fill="none"/><path d="M-36,-428 Q0,-404 36,-428" stroke="${INK}" stroke-width="2.5" fill="none"/>`;
+  if(item) g+=`<g transform="translate(78,-330)">${item}</g>`;
+  if(arms==='holdR') g+=`<circle cx="78" cy="-318" r="17" fill="${SKIN}" stroke="${INK}" stroke-width="3.5"/>`;
+  // head
+  let h='';
+  h+=`<circle cx="-90" cy="6" r="16" fill="${SKIN}" ${S}/><circle cx="90" cy="6" r="16" fill="${SKIN}" ${S}/>`;
+  h+=`<ellipse cx="0" cy="0" rx="92" ry="98" fill="${SKIN}" ${S}/>`;
+  h+=`<path d="M-84,26 Q-70,96 0,98 Q70,96 84,26 Q44,62 0,62 Q-44,62 -84,26Z" fill="${SKIN_SH}" opacity=".55"/>`;
+  h+=`<path d="M-93,8 Q-106,-96 -6,-104 Q94,-106 94,4 Q90,-30 80,-46 Q30,-66 -20,-58 Q-70,-52 -82,-34 Q-90,-14 -93,8Z" fill="#1d1a26" ${S}/>`;
+  h+=`<path d="M4,16 Q14,28 4,32" stroke="${INK}" stroke-width="2.2" fill="none"/>`;
+  h+=nontFace(expr);
+  g+=`<g transform="translate(0,-530) rotate(${tilt})">${h}</g>`;
+  return `<g transform="translate(${x},${y}) scale(${flip?-s:s},${s})">${g}</g>`;
+}
+
+// Mom Mali. expr: tired|smile|laugh. baby: true to hold baby
+function mom({x,y,s=1,expr='smile',baby=false,babyExpr='calm',legs=true,flip=false,arms='down',item=''}){
+  const SK='#d9a073';
+  let g='';
+  if(legs){
+    g+=`<path d="M-64,-210 L-66,-30 L-8,-30 L-3,-140 L3,-140 L8,-30 L66,-30 L64,-210Z" fill="#5d4a3d" ${S}/>`;
+    g+=`<path d="M-70,-4 L-70,-22 Q-66,-34 -44,-34 L-8,-34 L-8,-4Z" fill="#8a5a38" ${S}/>`;
+    g+=`<path d="M70,-4 L70,-22 Q66,-34 44,-34 L8,-34 L8,-4Z" fill="#8a5a38" ${S}/>`;
+  }
+  // ponytail behind
+  g+=`<path d="M40,-560 Q120,-560 112,-470 Q104,-400 70,-380 Q92,-450 60,-520Z" fill="#17141c" ${S}/>`;
+  if(!baby){
+    g+=arm(-84,-380,-124,-300,-116,-214,SK);
+    g+= arms==='holdR'? arm(84,-380,140,-290,70,-318,SK) : arm(84,-380,124,-300,116,-214,SK);
+  }
+  // shirt
+  g+=`<path d="M-86,-420 Q-128,-400 -134,-334 L-100,-324 L-84,-360Z" fill="#c9e58e" ${S}/><path d="M86,-420 Q128,-400 134,-334 L100,-324 L84,-360Z" fill="#c9e58e" ${S}/>`;
+  g+=`<path d="M-86,-422 Q-96,-310 -84,-198 Q0,-190 84,-198 Q96,-310 86,-422 Q0,-438 -86,-422Z" fill="#c9e58e" ${S}/>`;
+  g+=`<path d="M-26,-424 L0,-396 L26,-424" fill="#b6d47a" stroke="${INK}" stroke-width="2.5"/>`;
+  // apron
+  g+=`<path d="M-58,-372 L58,-372 L66,-196 Q0,-188 -66,-196Z" fill="#f3ead2" ${S}/><path d="M-58,-372 L-80,-420 M58,-372 L80,-420" stroke="#e3d7b6" stroke-width="5"/><rect x="-30" y="-270" width="60" height="34" rx="6" fill="none" stroke="#d8caa4" stroke-width="3"/>`;
+  g+=`<path d="M-24,-446 L-24,-424 Q0,-414 24,-424 L24,-446Z" fill="#c58c61"/>`;
+  if(baby){
+    g+=babyG({x:-6,y:-330,s:0.95,expr:babyExpr});
+    g+=`<path d="M-84,-380 Q-120,-300 -60,-262 Q0,-246 50,-272" stroke="${INK}" stroke-width="31" fill="none" stroke-linecap="round"/><path d="M-84,-380 Q-120,-300 -60,-262 Q0,-246 50,-272" stroke="#c9e58e" stroke-width="24" fill="none" stroke-linecap="round"/>`;
+    g+=`<circle cx="56" cy="-274" r="16" fill="${SK}" ${S}/>`;
+    g+=`<path d="M84,-380 Q110,-330 70,-310" stroke="${INK}" stroke-width="29" fill="none" stroke-linecap="round"/><path d="M84,-380 Q110,-330 70,-310" stroke="#c9e58e" stroke-width="22" fill="none" stroke-linecap="round"/><circle cx="64" cy="-318" r="15" fill="${SK}" ${S}/>`;
+  }
+  if(arms==='holdR'&&!baby){ g+=`<circle cx="70" cy="-318" r="17" fill="${SK}" ${S}/>`; if(item) g+=`<g transform="translate(70,-330)">${item}</g>`; }
+  // head
+  let h='';
+  h+=`<ellipse cx="0" cy="0" rx="80" ry="86" fill="${SK}" ${S}/>`;
+  h+=`<path d="M-82,10 Q-92,-90 0,-92 Q90,-92 84,12 Q78,-34 50,-50 Q20,-30 -30,-44 Q-70,-40 -82,10Z" fill="#17141c" ${S}/>`;
+  h+=`<path d="M40,-80 Q70,-96 84,-70" stroke="#17141c" stroke-width="16" fill="none" stroke-linecap="round"/><circle cx="74" cy="-74" r="9" fill="#e06a7a" stroke="${INK}" stroke-width="2"/>`;
+  const L=`stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"`;
+  let f='';
+  const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="#2a2030"/>`;
+  if(expr==='tired') f=dot(-30,8)+dot(30,8)+`<path d="M-46,-12 L-18,-20" ${L}/><path d="M18,-20 L46,-12" ${L}/><path d="M-40,24 Q-30,29 -20,24" stroke="#9b6a4c" stroke-width="2" fill="none"/><path d="M20,24 Q30,29 40,24" stroke="#9b6a4c" stroke-width="2" fill="none"/><path d="M-12,48 Q0,54 12,48" ${L}/>`;
+  else if(expr==='laugh') f=`<path d="M-42,10 Q-30,-2 -18,10" ${L}/><path d="M18,10 Q30,-2 42,10" ${L}/><path d="M-18,40 Q0,42 18,40 Q14,62 0,62 Q-14,62 -18,40Z" fill="#b8323f" stroke="${INK}" stroke-width="2.5"/>`;
+  else if(expr==='moved') f=dot(-30,8)+dot(30,8)+`<path d="M-44,-18 Q-30,-24 -18,-18" ${L}/><path d="M18,-18 Q30,-24 44,-18" ${L}/><path d="M-38,16 Q-30,20 -22,16" stroke="#d46a6a" stroke-width="3" fill="none"/><path d="M22,16 Q30,20 38,16" stroke="#d46a6a" stroke-width="3" fill="none"/><path d="M-12,46 Q0,54 12,46" ${L}/>`;
+  else f=`<path d="M-42,10 Q-30,-2 -18,10" ${L}/><path d="M18,10 Q30,-2 42,10" ${L}/><path d="M-44,-16 Q-30,-22 -18,-17" ${L}/><path d="M18,-17 Q30,-22 44,-16" ${L}/><path d="M-14,44 Q0,56 14,44" ${L}/>`;
+  f+=`<ellipse cx="-44" cy="30" rx="12" ry="6" fill="#e9837a" opacity=".45"/><ellipse cx="44" cy="30" rx="12" ry="6" fill="#e9837a" opacity=".45"/><path d="M3,18 Q11,26 3,30" stroke="${INK}" stroke-width="2" fill="none"/>`;
+  h+=f;
+  g+=`<g transform="translate(0,-520)">${h}</g>`;
+  return `<g transform="translate(${x},${y}) scale(${flip?-s:s},${s})">${g}</g>`;
+}
+
+// baby wrapped in yellow. origin = center of head
+function babyG({x,y,s=1,expr='calm',rot=0}){
+  const L=`stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round"`;
+  let g='';
+  g+=`<path d="M-58,18 Q-70,90 -20,104 Q40,112 62,70 Q74,30 40,12 Z" fill="#ffe591" ${S}/>`;
+  g+=`<path d="M-40,40 Q0,64 50,36" stroke="#f0cf6a" stroke-width="5" fill="none"/>`;
+  g+=`<circle cx="0" cy="0" r="44" fill="#f3c6a0" ${S}/>`;
+  g+=`<path d="M-48,8 Q-56,-44 0,-50 Q56,-48 50,6 Q40,-30 0,-34 Q-40,-30 -48,8Z" fill="#ffe591" ${S}/>`; // hood
+  g+=`<path d="M-4,-38 Q-10,-52 2,-56 Q10,-52 4,-44" stroke="#1d1a26" stroke-width="4" fill="none"/>`;
+  g+=`<ellipse cx="-24" cy="12" rx="9" ry="5" fill="#ec7f7a" opacity=".7"/><ellipse cx="24" cy="12" rx="9" ry="5" fill="#ec7f7a" opacity=".7"/>`;
+  if(expr==='laugh') g+=`<path d="M-22,0 Q-15,-8 -8,0" ${L}/><path d="M8,0 Q15,-8 22,0" ${L}/><path d="M-10,16 Q0,17 10,16 Q8,28 0,28 Q-8,28 -10,16Z" fill="#b8323f" stroke="${INK}" stroke-width="2"/>`;
+  else if(expr==='sleep') g+=`<path d="M-22,0 Q-15,6 -8,0" ${L}/><path d="M8,0 Q15,6 22,0" ${L}/><path d="M-5,18 Q0,21 5,18" ${L}/>`;
+  else g+=`<circle cx="-15" cy="-2" r="5" fill="#2a2030"/><circle cx="15" cy="-2" r="5" fill="#2a2030"/><path d="M-6,18 Q0,23 6,18" ${L}/>`;
+  return `<g transform="translate(${x},${y}) scale(${s}) rotate(${rot})">${g}</g>`;
+}
+
+// Grandma Bua ghost. origin = bottom of mist. expr: kind|worry|happy. arm: none|pointR|pat. back:true = seen from behind
+function yai({x,y,s=1,expr='kind',arms='down',glow=1,back=false,solid=false,flip=false}){
+  const SK= solid? '#d9a073' : '#d6ebff', BL= solid? '#f1ece0':'#eaf5ff', HAIR= solid? '#2a2430':'#f7f9ff';
+  const st = solid? S : `stroke="#7ea6cf" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+  let g='';
+  // body: blouse + sarong
+  let body='';
+  body+=`<path d="M-70,-250 Q-84,-120 -78,0 L78,0 Q84,-120 70,-250Z" fill="url(#flower)" ${st}/>`;
+  body+=`<path d="M-70,-250 Q-70,-268 -40,-266 L40,-266 Q70,-268 70,-250" fill="none" ${st}/>`;
+  body+=`<path d="M-76,-410 Q-92,-330 -74,-240 Q0,-228 74,-240 Q92,-330 76,-410 Q0,-428 -76,-410Z" fill="${BL}" ${st}/>`;
+  if(!back) body+=`<path d="M-22,-414 Q0,-392 22,-414" fill="none" ${st}/><g fill="${solid?'#c9b48a':'#a9c8e8'}"><circle cx="0" cy="-370" r="4"/><circle cx="0" cy="-336" r="4"/><circle cx="0" cy="-302" r="4"/></g>`;
+  // arms
+  let a='';
+  const armC = solid? '#d9a073':SK;
+  const sl=(x1,y1,x2,y2,x3,y3)=>`<path d="M${x1},${y1} Q${x2},${y2} ${x3},${y3}" stroke="${solid?INK:'#7ea6cf'}" stroke-width="28" fill="none" stroke-linecap="round"/><path d="M${x1},${y1} Q${x2},${y2} ${x3},${y3}" stroke="${BL}" stroke-width="22" fill="none" stroke-linecap="round"/><circle cx="${x3}" cy="${y3}" r="14" fill="${armC}" ${st}/>`;
+  a+=sl(-74,-390,-110,-320,-96,-250);
+  if(arms==='pointR') a+=sl(74,-390,150,-380,200,-410)+`<path d="M206,-414 L232,-426" stroke="${solid?INK:'#7ea6cf'}" stroke-width="9" stroke-linecap="round"/><path d="M206,-414 L232,-426" stroke="${armC}" stroke-width="5" stroke-linecap="round"/>`;
+  else if(arms==='pat') a+=sl(74,-390,150,-380,190,-330);
+  else if(arms==='hands') a=sl(-74,-390,-100,-300,-20,-290)+sl(74,-390,100,-300,20,-290);
+  else a+=sl(74,-390,110,-320,96,-250);
+  // head
+  let h='';
+  if(back){
+    h+=`<ellipse cx="0" cy="0" rx="74" ry="80" fill="${HAIR}" ${st}/><path d="M-50,-30 Q0,-60 50,-30 M-60,10 Q0,-20 60,10" stroke="${solid?'#555':'#c7d9ee'}" stroke-width="3" fill="none"/>`;
+    h+=`<circle cx="0" cy="-74" r="34" fill="${HAIR}" ${st}/><path d="M-24,-80 Q0,-96 24,-80" stroke="#c7d9ee" stroke-width="3" fill="none"/>`;
+  } else {
+    h+=`<circle cx="0" cy="-82" r="32" fill="${HAIR}" ${st}/>`;
+    h+=`<ellipse cx="0" cy="0" rx="74" ry="80" fill="${SK}" ${st}/>`;
+    h+=`<path d="M-76,8 Q-84,-78 0,-80 Q84,-78 76,8 Q70,-40 40,-48 Q0,-60 -40,-48 Q-70,-40 -76,8Z" fill="${HAIR}" ${st}/>`;
+    h+=`<path d="M-44,-56 Q-20,-66 0,-56 M0,-56 Q20,-66 44,-56" stroke="${solid?'#444':'#c7d9ee'}" stroke-width="2.5" fill="none"/>`;
+    const L=`stroke="${solid?INK:'#3e5677'}" stroke-width="3" fill="none" stroke-linecap="round"`;
+    const eye=(x)=>`<circle cx="${x}" cy="6" r="8.5" fill="${solid?'#2a2030':'#3e5677'}"/><circle cx="${x+3}" cy="3" r="2.6" fill="#fff"/>`;
+    if(expr==='happy') h+=`<path d="M-40,10 Q-28,-2 -16,10" ${L}/><path d="M16,10 Q28,-2 40,10" ${L}/>`;
+    else h+=eye(-28)+eye(28);
+    if(expr==='worry') h+=`<path d="M-44,-18 L-16,-26" ${L}/><path d="M16,-26 L44,-18" ${L}/>`;
+    else h+=`<path d="M-42,-20 Q-28,-28 -14,-21" ${L}/><path d="M14,-21 Q28,-28 42,-20" ${L}/>`;
+    h+=`<path d="M-14,38 Q0,${expr==='worry'?44:50} 14,38" ${L}/>`;
+    h+=`<path d="M-52,26 Q-46,32 -40,26 M40,26 Q46,32 52,26" stroke="${solid?'#a0705a':'#9fbbdc'}" stroke-width="2" fill="none"/>`;
+    h+=`<ellipse cx="-40" cy="28" rx="11" ry="6" fill="#f2a0b4" opacity=".55"/><ellipse cx="40" cy="28" rx="11" ry="6" fill="#f2a0b4" opacity=".55"/><path d="M2,16 Q9,24 2,27" stroke="${solid?INK:'#3e5677'}" stroke-width="2" fill="none"/>`;
+  }
+  const inner = (back? a+body : body+a) + `<g transform="translate(0,-500)">${h}</g>`;
+  if(solid){ g=inner; }
+  else {
+    g+=`<ellipse cx="0" cy="-300" rx="${190*glow}" ry="${330*glow}" fill="url(#halo)" opacity="${0.55*glow}"/>`;
+    g+=`<g filter="url(#ghost)" opacity="0.82" mask="url(#ghostMask)">${inner}</g>`;
+    g+=`<ellipse cx="0" cy="-20" rx="110" ry="26" fill="#e6f4ff" opacity=".5" filter="url(#soft4)"/>`;
+    for(let i=0;i<7;i++){const px=Math.sin(i*2.3)*120, py=-80-((i*97)%480); g+=`<circle cx="${px}" cy="${py}" r="${2+(i%3)}" fill="#fff" opacity=".8"/>`;}
+  }
+  return `<g transform="translate(${x},${y}) scale(${flip?-s:s},${s})">${g}</g>`;
+}
+
+// ---------- props ----------
+function woodWall(y0=0,y1=520,c='#b98455',c2='#9c6c42'){
+  let g=`<rect x="0" y="${y0}" width="1280" height="${y1-y0}" fill="${c}"/>`;
+  for(let x=0;x<1280;x+=52){ g+=`<path d="M${x},${y0} L${x},${y1}" stroke="${c2}" stroke-width="3"/>`; if((x/52)%3==1) g+=`<ellipse cx="${x+26}" cy="${y0+120+(x*7)%260}" rx="6" ry="10" fill="none" stroke="${c2}" stroke-width="2"/>`; }
+  g+=`<rect x="0" y="${y0+40}" width="1280" height="16" fill="#8a5a34"/>`;
+  return g;
+}
+function floor(y0=520,vpx=640,c='#a8703f'){
+  let g=`<rect x="0" y="${y0}" width="1280" height="${720-y0}" fill="${c}"/>`;
+  for(let i=-14;i<=14;i++){ const xb=vpx+i*110; g+=`<path d="M${vpx+i*26},${y0} L${xb},720" stroke="#8c5a30" stroke-width="2.5"/>`; }
+  g+=`<rect x="0" y="${y0-8}" width="1280" height="12" fill="#7a4c2a"/>`;
+  return g;
+}
+function windowWarm(x,y,w,h,sky='url(#eve)'){
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${sky}" stroke="#6b4426" stroke-width="12"/>
+  <path d="M${x+w/2},${y} L${x+w/2},${y+h} M${x},${y+h/2} L${x+w},${y+h/2}" stroke="#6b4426" stroke-width="8"/>
+  <ellipse cx="${x+w*0.3}" cy="${y+h*0.75}" rx="${w*0.35}" ry="${h*0.12}" fill="#7ea36a" opacity=".6"/>`;
+}
+function lightShaft(pts,o=0.18){return `<polygon points="${pts}" fill="#ffd9a0" opacity="${o}" filter="url(#soft)"/>`}
+function crib(x,y,s=1,blanket=true){
+  let g='';
+  g+=`<rect x="-180" y="-170" width="360" height="22" rx="8" fill="#c89160" ${S}/>`;
+  g+=`<rect x="-180" y="-40" width="360" height="22" rx="6" fill="#c89160" ${S}/>`;
+  g+=`<rect x="-196" y="-200" width="26" height="220" rx="8" fill="#b57e4e" ${S}/><rect x="170" y="-200" width="26" height="220" rx="8" fill="#b57e4e" ${S}/>`;
+  g+=`<rect x="-170" y="-60" width="340" height="24" fill="#fff6e4" ${S}/>`;
+  for(let i=-150;i<=150;i+=30) g+=`<rect x="${i-5}" y="-148" width="10" height="108" fill="#d9a674" stroke="${INK}" stroke-width="2.2"/>`;
+  if(blanket) g+=`<path d="M40,-176 Q110,-184 160,-174 L166,-100 Q150,-90 140,-104 Q120,-88 100,-102 Q80,-88 60,-102 Q46,-92 40,-104Z" fill="#ffe27f" ${S}/><path d="M50,-150 L150,-150 M50,-126 L150,-126" stroke="#f3c94e" stroke-width="3" stroke-dasharray="6 6"/>`;
+  return `<g transform="translate(${x},${y}) scale(${s})">${g}</g>`;
+}
+function basket(x,y,s=1,open=false,items=''){
+  let g='';
+  g+=`<path d="M-80,-60 L80,-60 L66,0 Q0,10 -66,0Z" fill="#c99b5a" ${S}/>`;
+  for(let i=-60;i<=60;i+=20) g+=`<path d="M${i},-58 L${i*0.85},2" stroke="#9e7238" stroke-width="2.5"/>`;
+  for(let j=-46;j<0;j+=14) g+=`<path d="M${-78+(j+60)*0.2},${j} L${78-(j+60)*0.2},${j}" stroke="#9e7238" stroke-width="2"/>`;
+  if(open){ g=`<g>${items}</g>`+g; }
+  else g+=`<path d="M-56,-60 Q0,-130 56,-60" stroke="${INK}" stroke-width="11" fill="none"/><path d="M-56,-60 Q0,-130 56,-60" stroke="#c99b5a" stroke-width="6" fill="none"/><path d="M-84,-64 L84,-64 L80,-54 L-80,-54Z" fill="#e8d6b0" ${S}/>`;
+  g=`<ellipse cx="0" cy="4" rx="86" ry="10" fill="#000" opacity=".18"/>`+g;
+  return `<g transform="translate(${x},${y}) scale(${s})">${g}</g>`;
+}
+// placeholder product: pump foam bottle (real pack art not supplied yet)
+function foamBottle(s=1){
+  return `<g transform="scale(${s})">
+   <rect x="-6" y="-104" width="12" height="18" fill="#f2f2f2" ${S}/><path d="M-6,-104 L-6,-112 L24,-112 L24,-104Z" fill="#f2f2f2" ${S}/>
+   <rect x="-16" y="-88" width="32" height="14" rx="3" fill="#f7d36b" ${S}/>
+   <rect x="-26" y="-76" width="52" height="96" rx="14" fill="#fbfbf7" ${S}/>
+   <rect x="-20" y="-50" width="40" height="44" rx="6" fill="#fff2c4" stroke="#e2c47a" stroke-width="1.5"/>
+   <text x="0" y="-34" font-family="Kanit" font-size="9" font-weight="700" text-anchor="middle" fill="#7a5a2a">Baby</text>
+   <text x="0" y="-22" font-family="Kanit" font-size="9" font-weight="700" text-anchor="middle" fill="#7a5a2a">Foam</text>
+   <text x="0" y="-11" font-family="Kanit" font-size="6" text-anchor="middle" fill="#9a7a4a">lil bulle</text>
+  </g>`;
+}
+function smallItems(){
+  return `<rect x="-60" y="-86" width="26" height="40" rx="6" fill="#bfe0f0" ${S}/><rect x="-28" y="-80" width="36" height="34" rx="4" fill="#f6c9d6" ${S}/><path d="M14,-74 Q40,-94 66,-74 L62,-50 L18,-50Z" fill="#fff8e8" ${S}/><circle cx="40" cy="-80" r="10" fill="#ffe591" ${S}/>`;
+}
+function bubbles(n,cx,cy,rw,rh,seed=1){
+  let g='';for(let i=0;i<n;i++){const a=Math.sin(i*12.9898+seed)*43758.5453, r=a-Math.floor(a); const b=Math.sin(i*78.233+seed)*12345.678, q=b-Math.floor(b);
+   const x=cx+(r-0.5)*rw, y=cy+(q-0.5)*rh, rad=6+((r*q*97)%1)*16;
+   g+=`<circle cx="${x}" cy="${y}" r="${rad}" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="2" opacity=".85"/><circle cx="${x-rad*0.35}" cy="${y-rad*0.35}" r="${rad*0.22}" fill="#fff"/>`;}
+  return g;
+}
+function sub(t){
+  return `<text x="640" y="672" font-family="Kanit" font-weight="500" font-size="38" text-anchor="middle" fill="#fff" stroke="#1a1410" stroke-width="7" paint-order="stroke" stroke-linejoin="round">${t}</text>`;
+}
+function finish(content,subt,warm=true){
+  return DEFS+content+(warm?`<rect width="1280" height="720" fill="url(#vig)"/>`:'')+`<rect width="1280" height="720" filter="url(#grain)"/>`+(subt?sub(subt):'');
+}
+
+// ---------- scenes ----------
+const SC={};
+SC[4]=()=>{ // Yai floats close, points at blanket on crib + basket
+  let c=woodWall()+floor();
+  c+=windowWarm(70,110,230,250);
+  c+=lightShaft('300,110 300,360 760,700 420,720 70,360 70,110',0.16);
+  c+=crib(860,520,1);
+  c+=`<rect x="1080" y="430" width="150" height="100" fill="#a5713f" ${S}/><rect x="1072" y="418" width="166" height="18" fill="#b98455" ${S}/>`; // side table
+  c+=basket(1155,418,0.75);
+  c+=babyG({x:840,y:-0,s:0}); // none
+  c+=yai({x:520,y:600,s:0.8,expr:'worry',arms:'pointR',glow:1});
+  c+=nont({x:150,y:840,s:0.95,expr:'ask'});
+  // pointer hints
+  c+=`<path d="M720,250 Q860,250 930,325" stroke="#fff" stroke-width="3" stroke-dasharray="8 10" fill="none" opacity=".6"/><path d="M720,250 Q1000,220 1140,330" stroke="#fff" stroke-width="3" stroke-dasharray="8 10" fill="none" opacity=".45"/>`;
+  return finish(c,'อยากให้หลานสบาย แม่รู้ว่าช่วยอะไรได้');
+};
+SC[5]=()=>{ // Nont nods (serious) -> turns to mom with warm smile
+  let c=woodWall(0,560)+floor(560);
+  c+=windowWarm(820,80,260,260);
+  c+=lightShaft('820,80 1080,80 900,720 520,720',0.14);
+  c+=yai({x:1150,y:600,s:0.55,expr:'kind',glow:0.8});
+  c+=nont({x:380,y:980,s:1.25,expr:'warm',tilt:8});
+  c+=mom({x:900,y:960,s:1.2,expr:'tired',baby:true,babyExpr:'sleep'});
+  // inset beat: serious nod
+  c+=`<g transform="translate(40,40)"><rect width="250" height="160" rx="10" fill="#f3ead6" stroke="#fff" stroke-width="5"/><clipPath id="ins"><rect width="250" height="160" rx="10"/></clipPath><g clip-path="url(#ins)">${nont({x:125,y:300,s:0.48,expr:'serious',tilt:6})}</g><text x="12" y="150" font-family="Kanit" font-size="16" fill="#5a4030">บีต 1: พยักหน้า (จริงจัง)</text></g>`;
+  return finish(c,'ขอช่วยจัดของให้น้องนะครับ');
+};
+SC[6]=()=>{ // nursery: open basket, Nont lifts Baby Foam to show mom
+  let c=woodWall(0,520,'#c8a07a','#ad845e')+floor(520,640,'#b37a48');
+  c+=`<rect x="0" y="60" width="1280" height="8" fill="#e8d2b0"/>`;
+  c+=windowWarm(980,100,200,230);
+  c+=lightShaft('980,100 1180,100 900,720 640,720',0.16);
+  c+=crib(1080,560,0.8,true);
+  c+=yai({x:1030,y:470,s:0.45,expr:'kind',glow:0.7});
+  c+=mom({x:820,y:900,s:1.05,expr:'smile',legs:true});
+  c+=nont({x:380,y:920,s:1.15,expr:'calm',arms:'holdR',item:foamBottle(1.35)});
+  c+=`<rect x="520" y="600" width="300" height="140" fill="#9a6838" ${S}/><rect x="508" y="588" width="324" height="20" fill="#b98455" ${S}/>`;
+  c+=basket(660,600,0.95,true,smallItems());
+  return finish(c,'ตอนอาบน้ำ ให้หลานสบายๆ');
+};
+SC[7]=()=>{ // memory: young Yai bathing little Mali, bubbles in warm light
+  let c=`<rect width="1280" height="720" fill="#f2d7a8"/>`;
+  c+=`<rect x="0" y="0" width="1280" height="470" fill="#e4b886"/>`;
+  for(let x=0;x<1280;x+=52) c+=`<path d="M${x},0 L${x},470" stroke="#d3a370" stroke-width="3"/>`;
+  c+=`<rect x="0" y="470" width="1280" height="250" fill="#d9ab74"/>`;
+  c+=`<ellipse cx="640" cy="300" rx="560" ry="320" fill="url(#warmGlow)"/>`;
+  // young grandma (solid, black hair) kneeling - drawn standing cut by basin
+  c+=yai({x:420,y:760,s:0.95,expr:'happy',arms:'hands',solid:true});
+  // basin
+  c+=`<ellipse cx="760" cy="560" rx="230" ry="46" fill="#cfd6dc" ${S}/>`;
+  // little girl in basin
+  c+=`<g transform="translate(760,470)"><circle cx="0" cy="0" r="62" fill="#e2ad80" ${S}/><path d="M-62,-4 Q-64,-70 0,-70 Q64,-70 60,-4 Q50,-40 0,-40 Q-50,-40 -62,-4Z" fill="#17141c" ${S}/><path d="M-60,-30 Q-84,-30 -84,-8 M60,-30 Q84,-30 84,-8" stroke="#17141c" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M-30,4 Q-20,-6 -10,4 M10,4 Q20,-6 30,4" stroke="${INK}" stroke-width="3" fill="none"/><path d="M-16,24 Q0,26 16,24 Q12,42 0,42 Q-12,42 -16,24Z" fill="#b8323f" stroke="${INK}" stroke-width="2.5"/><ellipse cx="-36" cy="20" rx="10" ry="5" fill="#ec7f7a" opacity=".6"/><ellipse cx="36" cy="20" rx="10" ry="5" fill="#ec7f7a" opacity=".6"/></g>`;
+  c+=`<path d="M530,560 Q760,640 990,560 L960,650 Q760,700 560,650Z" fill="#b8c2ca" ${S}/>`;
+  c+=`<ellipse cx="760" cy="555" rx="220" ry="38" fill="#eef6fb"/>`;
+  c+=bubbles(16,760,540,420,60,3);
+  c+=bubbles(22,700,300,800,380,7);
+  c+=`<rect width="1280" height="720" fill="url(#memVig)"/>`;
+  c+=`<rect width="1280" height="720" fill="#e9b97a" opacity=".12"/>`;
+  return finish(c,'แม่เคยทำแบบนี้ให้หนูเหมือนกัน',false);
+};
+SC[8]=()=>{ // back to present: everyone smiles, baby laughs, Yai glows brighter
+  let c=woodWall()+floor();
+  c+=windowWarm(70,110,230,250);
+  c+=lightShaft('300,110 300,360 760,700 420,720 70,360 70,110',0.18);
+  c+=yai({x:650,y:430,s:0.62,expr:'happy',glow:1.5});
+  c+=crib(650,560,1.05,true);
+  c+=babyG({x:610,y:400,s:1.05,expr:'laugh',rot:-6});
+  c+=`<path d="M560,340 l-14,-14 M560,330 l-20,-4 M680,334 l16,-12 M690,346 l20,-2" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>`;
+  c+=crib(650,560,1.05,false).replace(/<rect x="-170" y="-60"[^>]*\/>/,'').replace(/<rect x="-180" y="-170"[^>]*\/>/,''); // front rails over baby body
+  c+=mom({x:250,y:900,s:1.05,expr:'smile'});
+  c+=nont({x:1060,y:930,s:1.1,expr:'warm'});
+  return finish(c,'');
+};
+SC[9]=()=>{ // veranda at dusk, Yai looks at grandchild through window
+  let c=`<rect width="1280" height="720" fill="url(#dusk)"/>`;
+  c+=`<circle cx="260" cy="430" r="60" fill="#ffe3b0" opacity=".8" filter="url(#soft4)"/>`;
+  c+=`<path d="M0,470 Q160,430 320,460 Q480,420 620,470 L620,720 L0,720Z" fill="#6f6a8f" opacity=".7"/>`;
+  c+=`<g fill="#4f5a72" opacity=".75"><circle cx="90" cy="420" r="60"/><circle cx="160" cy="400" r="50"/><circle cx="470" cy="410" r="66"/><rect x="150" y="430" width="14" height="60"/><rect x="465" y="440" width="14" height="60"/></g>`;
+  // house wall right with window
+  c+=`<rect x="640" y="0" width="640" height="720" fill="#a06d44"/>`;
+  for(let x=640;x<1280;x+=52) c+=`<path d="M${x},0 L${x},720" stroke="#875a35" stroke-width="3"/>`;
+  c+=`<rect x="600" y="0" width="60" height="720" fill="#7a4c2a" ${S}/>`;
+  c+=`<rect x="820" y="140" width="320" height="270" fill="#ffd79a" stroke="#5e3a1f" stroke-width="14"/>`;
+  c+=`<g><clipPath id="win"><rect x="827" y="147" width="306" height="256"/></clipPath><g clip-path="url(#win)">
+    <rect x="820" y="140" width="320" height="270" fill="#ffcf8a"/><ellipse cx="980" cy="270" rx="200" ry="150" fill="#fff0c8" opacity=".7"/>
+    ${crib(990,440,0.75,true)}${babyG({x:960,y:330,s:0.7,expr:'sleep'})}${crib(990,440,0.75,false).replace(/<rect x="-170" y="-60"[^>]*\/>/,'')}
+  </g></g>`;
+  c+=`<path d="M980,140 L980,410" stroke="#5e3a1f" stroke-width="8"/>`;
+  c+=`<polygon points="827,410 1133,410 1220,720 740,720" fill="#ffd79a" opacity=".22" filter="url(#soft)"/>`;
+  // floor of veranda
+  c+=`<rect x="0" y="600" width="1280" height="120" fill="#8a5a34"/>`;
+  for(let i=0;i<14;i++) c+=`<path d="M${i*100},600 L${i*100-60},720" stroke="#6e4426" stroke-width="2.5"/>`;
+  // Yai from behind at window
+  c+=yai({x:900,y:640,s:0.7,back:true,glow:1});
+  // Nont behind, following
+  c+=nont({x:470,y:820,s:0.95,expr:'calm'});
+  // railing foreground
+  c+=`<rect x="0" y="560" width="620" height="18" fill="#6e4426" ${S}/><rect x="0" y="660" width="620" height="14" fill="#6e4426" ${S}/>`;
+  for(let x=20;x<620;x+=60) c+=`<rect x="${x}" y="578" width="14" height="82" fill="#7d4f2c" stroke="${INK}" stroke-width="2"/>`;
+  c+=`<rect width="1280" height="720" fill="#7a5ab0" opacity=".08"/>`;
+  return finish(c,'อยากให้รู้ตรงกัน');
+};
+
+function render(n){ document.getElementById('v').innerHTML = SC[n](); }
+</script>
+</body></html>
