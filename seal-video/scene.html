@@ -27,7 +27,7 @@ text{font-family:Kanit,sans-serif}
   <g id="skinCard">
     <rect x="720" y="170" width="440" height="330" rx="36" fill="#F7C7A3" stroke="#D99A74" stroke-width="6"/>
     <rect x="745" y="195" width="390" height="40" rx="20" fill="#FFFFFF" opacity=".25"/>
-    <text x="940" y="350" text-anchor="middle" font-size="54" font-weight="700" fill="#8A4B2D">ผิวของเรา</text>
+    <text x="940" y="350" text-anchor="middle" font-size="54" font-weight="700" fill="#8A4B2D">ผิวของลูกน้อย</text>
     <text x="940" y="410" text-anchor="middle" font-size="30" font-weight="400" fill="#8A4B2D">ซูมเข้าไปดูกัน!</text>
   </g>
   <image id="sealLens" href="assets/seal_lens.png" x="90" y="170" width="437" height="402"/>
@@ -92,7 +92,7 @@ text{font-family:Kanit,sans-serif}
   <circle cx="1100" cy="90" r="240" fill="#FFE9C7" opacity=".6"/><circle cx="140" cy="640" r="210" fill="#FFE1B8" opacity=".5"/>
   <image id="opLogo" href="assets/logo.png" x="565" y="36" width="150" height="160"/>
   <g id="opQ" opacity="0"><rect x="535" y="236" width="210" height="72" rx="36" fill="#FFD966" stroke="#7A4A2E" stroke-width="6"/><text x="640" y="287" text-anchor="middle" font-size="44" font-weight="700" fill="#5B3420">รู้ไหม?</text></g>
-  <g id="opT" opacity="0"><text x="640" y="400" text-anchor="middle" font-size="62" font-weight="700" fill="#7A4A2E">ผิวของน้องมีกำแพงอิฐ</text><text x="640" y="478" text-anchor="middle" font-size="62" font-weight="700" fill="#7A4A2E">ซ่อนอยู่นะ!</text></g>
+  <g id="opT" opacity="0"><text x="640" y="400" text-anchor="middle" font-size="62" font-weight="700" fill="#7A4A2E">ผิวของลูกน้อยมีกำแพงอิฐ</text><text x="640" y="478" text-anchor="middle" font-size="62" font-weight="700" fill="#7A4A2E">ซ่อนอยู่นะ!</text></g>
   <image id="opSeal" href="assets/seal_point.png" x="975" y="430" width="280" height="270"/>
 </g>
 <!-- CLOSING overlay -->
@@ -265,7 +265,7 @@ function renderD(t){
   const sp=back((t-16.6)/0.6), sb=Math.sin(t*3)*6;
   $('sealPointD').setAttribute('transform',`translate(0 ${(1-sp)*330+sb})`); $('sealPointD').setAttribute('opacity',clamp((t-16.6)/0.2));
 }
-const SUBS=[[0.4,3.0,'มาดูกันว่าในผิวของเรามีอะไร'],[3.6,5.7,'ก้อนอิฐคือเซลล์ผิว'],[5.8,8.0,'ส่วนไขมันคือปูนที่ยึดอิฐไว้'],[8.4,11.0,'ถ้าผิวขาดความชุ่มชื้น ปูนจะแหว่ง น้ำรั่วออกง่าย'],[11.0,13.8,'อาจเห็นผิวแห้ง ตึง ลอกเป็นขุย หยาบสาก หรือคัน'],[14.0,16.0,'ผิวชุ่มชื้นดี ปูนเต็ม น้ำอยู่ในผิวได้นาน'],[16.4,21.0,'พอคุณพ่อคุณแม่ทาโลชั่นให้น้อง...'],[22.8,25.4,'น้ำมันดีๆ จากมะกอกและรำข้าว'],[25.4,27.6,'กับสารคล้ายเซราไมด์ เข้าไปเติมช่องว่าง'],[27.8,31.0,'ปูนเต็มแล้ว น้ำอยู่ในผิวได้นานขึ้น ผิวนุ่มชุ่มชื้น']];
+const SUBS=[[0.4,3.0,'มาดูกันว่าในผิวของลูกน้อยมีอะไร'],[3.6,5.7,'ก้อนอิฐคือเซลล์ผิว'],[5.8,8.0,'ส่วนไขมันคือปูนที่ยึดอิฐไว้'],[8.4,11.0,'ถ้าผิวขาดความชุ่มชื้น ปูนจะแหว่ง น้ำรั่วออกง่าย'],[11.0,13.8,'อาจเห็นผิวแห้ง ตึง ลอกเป็นขุย หยาบสาก หรือคัน'],[14.0,16.0,'ผิวชุ่มชื้นดี ปูนเต็ม น้ำอยู่ในผิวได้นาน'],[16.4,21.0,'พอคุณพ่อคุณแม่ทาโลชั่นให้ลูกน้อย...'],[22.8,25.4,'น้ำมันดีๆ จากมะกอกและรำข้าว'],[25.4,27.6,'กับสารคล้ายเซราไมด์ เข้าไปเติมช่องว่าง'],[27.8,31.0,'ปูนเต็มแล้ว น้ำอยู่ในผิวได้นานขึ้น ผิวนุ่มชุ่มชื้น']];
 function render(t){
   $('Bclip').setAttribute('opacity',1-clamp((t-7.9)/0.4));
   // seal lens bob + fade out
