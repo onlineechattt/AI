@@ -388,6 +388,138 @@ SC[9]=()=>{ // veranda at dusk, Yai looks at grandchild through window
   return finish(c,'อยากให้รู้ตรงกัน');
 };
 
+
+// ================= v2 painted style (test: scene 4) =================
+const DEFS2=`<defs>
+ <filter id="paint" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+  <feTurbulence type="fractalNoise" baseFrequency="0.009" numOctaves="5" seed="21" result="p"/>
+  <feColorMatrix in="p" type="matrix" values="0.6 0 0 0 0.58  0.6 0 0 0 0.58  0.6 0 0 0 0.56  0 0 0 0 1" result="pm"/>
+  <feBlend in="d" in2="pm" mode="multiply" result="m0"/>
+  <feGaussianBlur in="m0" stdDeviation="5" result="mb"/>
+  <feComposite in="m0" in2="mb" operator="arithmetic" k2="0.72" k3="0.28" result="m"/>
+  <feComposite in="m" in2="d" operator="in"/>
+ </filter>
+ <filter id="ink" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="9" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+  <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="4" seed="33" result="p"/>
+  <feColorMatrix in="p" type="matrix" values="0.14 0 0 0 0.88  0.14 0 0 0 0.87  0.14 0 0 0 0.86  0 0 0 0 1" result="pm"/>
+  <feBlend in="d" in2="pm" mode="multiply" result="m"/>
+  <feComposite in="m" in2="d" operator="in"/>
+ </filter>
+ <filter id="stain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="4" seed="7"/>
+  <feColorMatrix values="0 0 0 0 0.16  0 0 0 0 0.12  0 0 0 0 0.08  -1.5 0 0 0 0.72"/>
+  <feComposite in2="SourceGraphic" operator="in"/>
+ </filter>
+ <filter id="streak" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency="0.05 0.004" numOctaves="3" seed="12"/>
+  <feColorMatrix values="0 0 0 0 0.2  0 0 0 0 0.14  0 0 0 0 0.09  -1.8 0 0 0 0.86"/>
+  <feComposite in2="SourceGraphic" operator="in"/>
+ </filter>
+ <filter id="speck" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/>
+  <feColorMatrix values="0 0 0 0 0.1  0 0 0 0 0.08  0 0 0 0 0.06  0 0 0 -7 4.4"/>
+  <feComposite in2="SourceGraphic" operator="in"/>
+ </filter>
+ <filter id="bw" color-interpolation-filters="sRGB"><feColorMatrix values="0.3 0.55 0.1 0 0.05  0.28 0.52 0.1 0 0.04  0.25 0.45 0.1 0 0.02  0 0 0 1 0"/></filter>
+ <filter id="blur18" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+ <radialGradient id="vig2" cx="0.5" cy="0.47" r="0.72"><stop offset="0.45" stop-color="#120a06" stop-opacity="0"/><stop offset="1" stop-color="#120a06" stop-opacity="0.78"/></radialGradient>
+ <radialGradient id="bulb" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffe6a8" stop-opacity="0.85"/><stop offset="0.35" stop-color="#ffb763" stop-opacity="0.35"/><stop offset="1" stop-color="#ff9a40" stop-opacity="0"/></radialGradient>
+ <linearGradient id="sunset" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8834a"/><stop offset="0.6" stop-color="#f2b06a"/><stop offset="1" stop-color="#f7d08e"/></linearGradient>
+ <linearGradient id="shaft2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcf8a" stop-opacity="0.55"/><stop offset="1" stop-color="#ffcf8a" stop-opacity="0"/></linearGradient>
+</defs>`;
+const VP=[700,300];
+const pk=(x,y,k)=>[VP[0]+(x-VP[0])*k, VP[1]+(y-VP[1])*k]; // scale point about VP
+const pts=a=>a.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
+function room(){
+  let g='';
+  const B={l:380,r:1020,t:150,b:470};
+  // planes
+  g+=`<polygon points="0,0 1280,0 ${B.r},${B.t} ${B.l},${B.t}" fill="#3e2a1d"/>`; // ceiling
+  g+=`<polygon points="0,0 ${B.l},${B.t} ${B.l},${B.b} 0,${720+170}" fill="#7a5236"/>`; // left wall
+  g+=`<polygon points="1280,0 ${B.r},${B.t} ${B.r},${B.b} 1280,${720+170}" fill="#6e4a31"/>`; // right wall
+  g+=`<rect x="${B.l}" y="${B.t}" width="${B.r-B.l}" height="${B.b-B.t}" fill="#8f633f"/>`; // back wall
+  g+=`<polygon points="${B.l},${B.b} ${B.r},${B.b} 1280,720 0,720" fill="#5e3d26"/>`; // floor
+  // ceiling beams
+  for(const k of [1.25,1.7,2.5,4]){ const a=pk(B.l,B.t,k), b=pk(B.r,B.t,k); g+=`<path d="M${a} L${b}" stroke="#2c1d14" stroke-width="${6*k}"/>`; }
+  // back wall planks
+  for(let x=B.l;x<=B.r;x+=34) g+=`<path d="M${x},${B.t} L${x},${B.b}" stroke="#6f4b2e" stroke-width="2.4"/>`;
+  g+=`<rect x="${B.l}" y="${B.t+28}" width="${B.r-B.l}" height="9" fill="#5e3d26"/>`;
+  // side wall planks (perspective)
+  for(let i=0;i<16;i++){ const k=1/(1-i*0.055); if(k>6) break;
+    const L1=pk(B.l,B.t,k),L2=pk(B.l,B.b,k),R1=pk(B.r,B.t,k),R2=pk(B.r,B.b,k);
+    g+=`<path d="M${L1} L${L2}" stroke="#5d3e27" stroke-width="${2*k}"/><path d="M${R1} L${R2}" stroke="#563a25" stroke-width="${2*k}"/>`; }
+  // dado rail on side walls
+  g+=`<path d="M${pk(B.l,B.t+28,1)} L${pk(B.l,B.t+28,5)}" stroke="#4a2f1e" stroke-width="10"/><path d="M${pk(B.r,B.t+28,1)} L${pk(B.r,B.t+28,5)}" stroke="#40291a" stroke-width="10"/>`;
+  // floor seams to VP
+  for(let i=-12;i<=12;i++){ const x=VP[0]+i*40; const e=pk(x,B.b,4); g+=`<path d="M${x},${B.b} L${e}" stroke="#4a2f1d" stroke-width="2"/>`; }
+  for(const k of [1.18,1.42,1.75,2.2]){ g+=`<path d="M${pk(B.l,B.b,k)} L${pk(B.r,B.b,k)}" stroke="#4f331f" stroke-width="${1.2*k}" opacity=".6"/>`; }
+  g+=`<rect x="${B.l}" y="${B.b-10}" width="${B.r-B.l}" height="10" fill="#3f2819"/>`;
+  // left wall window (perspective quad) + sunset
+  const w=[pk(B.l,B.t+60,1.35),pk(B.l,B.t+60,1.9),pk(B.l,B.t+230,1.9),pk(B.l,B.t+230,1.35)];
+  g+=`<polygon points="${pts(w)}" fill="url(#sunset)" stroke="#3a2416" stroke-width="16" stroke-linejoin="round"/>`;
+  const wm1=pk(B.l,B.t+60,1.6), wm2=pk(B.l,B.t+230,1.6), wh1=pk(B.l,B.t+145,1.35), wh2=pk(B.l,B.t+145,1.9);
+  g+=`<path d="M${wm1} L${wm2} M${wh1} L${wh2}" stroke="#3a2416" stroke-width="9"/>`;
+  g+=`<polygon points="${pts([w[0],w[1],[w[1][0],w[1][1]+60],[w[0][0],w[0][1]+40]])}" fill="#c3683b" opacity=".35"/>`; // far trees haze
+  // shaft from window to floor
+  g+=`<polygon points="${pts([w[0],w[3],[980,720],[1280,720],[1280,640],w[1]])}" fill="url(#shaft2)" opacity=".5" filter="url(#blur18)"/>`;
+  // back wall props: grandma portrait (B&W), clock, calendar, shelf
+  g+=`<rect x="396" y="196" width="86" height="108" fill="#2a1a10" stroke="#1a100a" stroke-width="4"/><rect x="405" y="205" width="68" height="90" fill="#d9d1c0"/>`;
+  g+=`<g filter="url(#bw)"><clipPath id="pf"><rect x="405" y="205" width="68" height="90"/></clipPath><g clip-path="url(#pf)">${yai({x:439,y:452,s:0.4,expr:'kind',solid:true})}</g></g>`;
+  g+=`<path d="M396,196 L439,176 L482,196" stroke="#2a1a10" stroke-width="2" fill="none"/><path d="M408,194 Q439,182 470,194" stroke="#1d1d1d" stroke-width="6" fill="none"/><rect x="420" y="312" width="38" height="16" fill="#e9dcbc"/><path d="M424,312 l0,-14 M454,312 l0,-14" stroke="#c9a46a" stroke-width="3"/>`; // black ribbon
+  g+=`<circle cx="790" cy="200" r="26" fill="#efe3c6" stroke="#3a2416" stroke-width="6"/><path d="M790,200 L790,183 M790,200 L802,207" stroke="#222" stroke-width="3"/>`;
+  g+=`<rect x="610" y="270" width="80" height="96" fill="#e9dcbc" stroke="#3a2416" stroke-width="2"/><rect x="610" y="270" width="80" height="22" fill="#a8342c"/><g fill="#9d8f74">${[0,1,2,3,4].map(r=>[0,1,2,3,4,5].map(c=>`<rect x="${616+c*12}" y="${300+r*12}" width="8" height="7"/>`).join('')).join('')}</g>`;
+  g+=`<rect x="730" y="250" width="120" height="10" fill="#4a2f1e"/><rect x="742" y="226" width="20" height="24" fill="#c9b48a"/><rect x="768" y="232" width="16" height="18" fill="#7d9a6a"/><path d="M800,250 Q812,214 826,250Z" fill="#d06a4a"/>`;
+  // grime
+  g+=`<rect width="1280" height="720" fill="#000" filter="url(#stain)" opacity=".4"/>`;
+  g+=`<polygon points="0,0 ${B.l},${B.t} ${B.l},${B.b} 0,890" fill="#000" filter="url(#streak)" opacity=".45"/>`;
+  g+=`<polygon points="1280,0 ${B.r},${B.t} ${B.r},${B.b} 1280,890" fill="#000" filter="url(#streak)" opacity=".45"/>`;
+  g+=`<rect x="${B.l}" y="${B.t}" width="${B.r-B.l}" height="${B.b-B.t}" fill="#000" filter="url(#streak)" opacity=".35"/>`;
+  g+=`<rect width="1280" height="720" fill="#000" filter="url(#speck)" opacity=".5"/>`;
+  return g;
+}
+function cribP(cx,by,s,k){ // frontal crib + left side face toward VP
+  const hw=196*s, top=by-220*s;
+  const fl=[cx-hw,top+30*s], fb=[cx-hw,by];
+  const side=[fl,fb,pk(fb[0],fb[1],1/k),pk(fl[0],fl[1],1/k)];
+  let g=`<polygon points="${pts(side)}" fill="#7a4e2c" stroke="${INK}" stroke-width="3"/>`;
+  for(let i=1;i<4;i++){const a=pk(fl[0],fl[1],1-(1-1/k)*i/4), b=pk(fb[0],fb[1]-20*s,1-(1-1/k)*i/4); g+=`<path d="M${a} L${b}" stroke="${INK}" stroke-width="2"/>`;}
+  g+=`<ellipse cx="${cx}" cy="${by+4}" rx="${hw*1.05}" ry="${12*s}" fill="#000" opacity=".35"/>`;
+  g+=crib(cx,by-20*s,s,true);
+  return g;
+}
+function tableP(cx,by,w,h,k){
+  const L=cx-w/2,R=cx+w/2,T=by-h;
+  const side=[[L,T],[L,by],pk(L,by,1/k),pk(L,T,1/k)];
+  const top=[[L,T],[R,T],pk(R,T,1/k),pk(L,T,1/k)];
+  return `<ellipse cx="${cx}" cy="${by+3}" rx="${w*0.6}" ry="8" fill="#000" opacity=".35"/><polygon points="${pts(side)}" fill="#4f321e" stroke="${INK}" stroke-width="3"/><polygon points="${pts(top)}" fill="#a0703f" stroke="${INK}" stroke-width="3"/><rect x="${L}" y="${T}" width="${w}" height="${h}" fill="#7a4e2c" stroke="${INK}" stroke-width="3.5"/><rect x="${L+12}" y="${T+16}" width="${w-24}" height="${h*0.35}" fill="none" stroke="#5a3a22" stroke-width="3"/><circle cx="${cx}" cy="${T+16+h*0.17}" r="4" fill="#d6b56a"/>`;
+}
+SC['4b']=()=>{
+  let bg=room();
+  bg+=cribP(905,505,0.72,1.22);
+  bg+=tableP(1150,545,140,96,1.12);
+  bg+=basket(1150,452,0.72);
+  // hanging bulb
+  bg+=`<path d="M700,0 L700,96" stroke="#1b120c" stroke-width="3"/><rect x="692" y="92" width="16" height="16" fill="#2b2016"/><ellipse cx="700" cy="120" rx="13" ry="16" fill="#fff4cc"/>`;
+  let c=`<g filter="url(#paint)">${bg}</g>`;
+  c+=`<ellipse cx="700" cy="125" rx="300" ry="230" fill="url(#bulb)" opacity=".8"/><ellipse cx="190" cy="260" rx="150" ry="170" fill="#ffb86a" opacity=".38" filter="url(#blur18)"/>`;
+  c+=`<ellipse cx="760" cy="560" rx="380" ry="90" fill="#ffc77a" opacity=".16" filter="url(#blur18)"/>`;
+  // characters (ink wobble + light paper texture)
+  c+=yai({x:585,y:610,s:0.74,expr:'worry',arms:'pointR',glow:1.1});
+  c+=`<path d="M780,240 Q880,250 935,310" stroke="#e8f6ff" stroke-width="2.5" stroke-dasharray="6 9" fill="none" opacity=".55"/><path d="M780,240 Q1040,220 1140,350" stroke="#e8f6ff" stroke-width="2.5" stroke-dasharray="6 9" fill="none" opacity=".4"/>`;
+  c+=`<g filter="url(#ink)">${nont({x:175,y:930,s:1.05,expr:'ask'})}</g>`;
+  // rim light on Nont from the ghost
+  c+=`<ellipse cx="330" cy="430" rx="120" ry="200" fill="#bfe3ff" opacity=".12" filter="url(#blur18)"/>`;
+  c+=`<rect width="1280" height="720" fill="#2a1408" opacity=".10"/>`;
+  c+=`<rect width="1280" height="720" fill="url(#vig2)"/>`;
+  c+=`<rect width="1280" height="720" filter="url(#grain)"/>`;
+  c+=`<text x="640" y="676" font-family="Kanit" font-weight="700" font-size="40" text-anchor="middle" fill="#fff" stroke="#0d0907" stroke-width="8" paint-order="stroke" stroke-linejoin="round">อยากให้หลานสบาย แม่รู้ว่าช่วยอะไรได้</text>`;
+  return DEFS+DEFS2+c;
+};
+
 function render(n){ document.getElementById('v').innerHTML = SC[n](); }
 </script>
 </body></html>
