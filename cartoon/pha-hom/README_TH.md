@@ -34,3 +34,17 @@
 | 22 | 164–172 | 8s | — จบ |
 
 หมายเหตุ: สินค้าทั้ง 3 ใช้รูปจริงจากบอส — Sugar Deep Moisturefoam (ฉาก 6), Mozzie guard spray (ฉาก 16), omega Organic Baby Rich Balm (ฉาก 22)
+
+## เสียง (ทำแล้ว)
+- `audio/final_172s.wav` — เสียงรวมพร้อมลง ยาว 172 วินาที ความดัง -14 LUFS (ระดับที่ YouTube/TikTok ใช้)
+- `audio/final_172s.m4a` — ไฟล์เดียวกันแบบเล็ก
+- `audio/stem_voice.wav`, `stem_music.wav`, `stem_sfx.wav` — แยกเสียงพากย์ / ดนตรี / เสียงประกอบ ไว้ปรับเองในโปรแกรมตัดต่อ
+- `audio/lines/` — เสียงพากย์ทีละประโยค 16 ไฟล์
+- เสียงพากย์ใช้ Microsoft Edge TTS (ฟรี) เสียงผู้ชาย Niwat, เสียงผู้หญิง Premwadee (คุณยายปรับให้ทุ้มและช้าลง)
+- ดนตรีและเสียงประกอบสังเคราะห์ด้วยโค้ดทั้งหมด ไม่มีลิขสิทธิ์คนอื่น
+- ฉาก 9 เปลี่ยนคำพากย์เป็น "ยายรู้ว่าเขาโตมาดี ขอให้ทุกคนรู้ตรงกันนะ" เพราะประโยคเดิมระบบเสียงไม่ยอมอ่าน
+- สร้างใหม่: `SSL_CERT_FILE=/root/.ccr/ca-bundle.crt python3 audio_build.py`
+
+## วิดีโอตัวอย่าง (ภาพนิ่ง + ซูมช้า + เสียง)
+- `video/pha-hom_youtube.mp4` 1920×1080 · `video/pha-hom_tiktok.mp4` 1080×1920 · ยาว 172 วินาที
+- สร้างใหม่: `./make_video.sh youtube` หรือ `./make_video.sh tiktok`
