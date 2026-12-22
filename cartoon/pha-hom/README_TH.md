@@ -33,4 +33,4 @@
 | 21 | 154–164 | 10s | แม่: วันนี้รู้สึกอบอุ่นเป็นพิเศษเลยนะ |
 | 22 | 164–172 | 8s | — จบ |
 
-หมายเหตุ: Baby Foam (ฉาก 6) และ MOZZIE GUARD (ฉาก 16) ยังเป็นขวดวาดแทน · Baby Rich Balm (ฉาก 22) ใช้รูปสินค้าจริง
+หมายเหตุ: สินค้าทั้ง 3 ใช้รูปจริงจากบอส — Sugar Deep Moisturefoam (ฉาก 6), Mozzie guard spray (ฉาก 16), omega Organic Baby Rich Balm (ฉาก 22)

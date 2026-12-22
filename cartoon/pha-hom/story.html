@@ -325,7 +325,7 @@ SC[6]=()=>{ // nursery: open basket, Nont lifts Baby Foam to show mom
   c+=crib(1080,560,0.8,true);
   c+=yai({x:1030,y:470,s:0.45,expr:'kind',glow:0.7});
   c+=mom({x:820,y:900,s:1.05,expr:'smile',legs:true});
-  c+=nont({x:380,y:920,s:1.15,expr:'calm',arms:'holdR',item:foamBottle(1.35)});
+  c+=nont({x:380,y:920,s:1.15,expr:'calm',arms:'holdR',item:`<image href="photos/foam_style.png" x="-52" y="-118" width="104" height="147"/>`});
   c+=`<rect x="520" y="600" width="300" height="140" fill="#9a6838" ${S}/><rect x="508" y="588" width="324" height="20" fill="#b98455" ${S}/>`;
   c+=basket(660,600,0.95,true,smallItems());
   return finish(c,'ตอนอาบน้ำ ให้หลานสบายๆ');
@@ -566,7 +566,8 @@ SC['6b']=()=>{
   let c=cam(1.25,700,360,`<g filter="url(#paint)">${bg}</g>${lights()}`);
   c+=yai({x:1000,y:520,s:0.42,expr:'kind',glow:0.7});
   c+=ink(mom({x:830,y:900,s:1.05,expr:'smile'}));
-  c+=ink(nont({x:380,y:920,s:1.15,expr:'calm',arms:'holdR',item:foamBottle(1.35)}));
+  c+=ink(nont({x:380,y:920,s:1.15,expr:'calm',arms:'holdR'}));
+  c+=`<g transform="translate(380,920) scale(1.15)"><image href="photos/foam_style.png" x="26" y="-448" width="104" height="147"/><circle cx="78" cy="-318" r="17" fill="${SKIN}" ${S}/></g>`;
   c+=`<g filter="url(#paint)">${tableP(680,740,330,140,1.08)}</g>`;
   c+=ink(basket(680,602,0.95,true,smallItems()));
   return fin2(c,'ตอนอาบน้ำ ให้หลานสบายๆ');
@@ -833,7 +834,8 @@ SC['16b']=()=>{
   let c=cam(1.35,560,560,paintL(gardenBG()+grime(.12)))+`<rect width="1280" height="720" fill="#fff2c8" opacity=".12"/>`;
   c+=paint(mat([[120,610],[1000,610],[1120,720],[0,720]]));
   c+=ink(babyG({x:700,y:640,s:0.9,expr:'calm',rot:-80}));
-  c+=ink(`<ellipse cx="420" cy="660" rx="150" ry="44" fill="#5d4a3d" ${S}/>`+mom({x:420,y:960,s:0.9,expr:'smile',arms:'holdR',legs:false,item:sprayBottle(1.05)}));
+  c+=ink(`<ellipse cx="420" cy="600" rx="150" ry="44" fill="#5d4a3d" ${S}/>`+mom({x:420,y:900,s:0.9,expr:'smile',arms:'holdR',legs:false}));
+  c+=`<g transform="translate(420,900) scale(0.9)"><image href="photos/mozzie_style.png" x="30" y="-490" width="80" height="174"/><circle cx="70" cy="-318" r="17" fill="#d9a073" ${S}/></g>`;
   c+=ink(nont({x:1030,y:940,s:0.95,expr:'calm'}));
   return fin2(c,'ดูแลเรื่องเล็กๆ ไว้ด้วย');
 };
