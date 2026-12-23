@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What-If Flat · Preview</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;background:#20202b;color:#faf0da;font:16px/1.35 system-ui,sans-serif}
+body{margin:0;min-height:100dvh;display:grid;place-content:center;gap:12px;justify-items:center;padding:14px}
+header,footer{width:min(94vw,535px);display:flex;align-items:center;justify-content:space-between;gap:10px}
+strong{font-size:18px;letter-spacing:-.045em}strong i{color:#ffc34c}
+canvas{width:min(93vw,calc((100dvh - 132px)*.5625));height:auto;box-shadow:0 6px 32px #0005}
+select,button{font:inherit;background:#363546;border:1px solid #676579;border-radius:6px;color:inherit;padding:6px 10px;cursor:pointer}
+button{background:#ffd23f;color:#25252e;border-color:#ffd23f;font-weight:bold;min-width:76px}
+input{flex:1;min-width:50px;accent-color:#ffd23f}
+output{font:14px ui-monospace,monospace}
+#status{font-size:13px;color:#ccc1ae;max-width:min(92vw,490px);text-align:center}
+</style>
+<header><strong>What-If <i>Flat</i></strong>
+<select aria-label="Scene"><option value="film">Zombie short</option><option value="village">Village · 2D + 3D</option><option value="rig">Acting rig v3</option><option value="sheet">Expression sheet</option></select></header>
+<canvas id="c" width="1080" height="1920" aria-label="Animation preview"></canvas>
+<footer><button type="button">Play</button><input type="range" min="0" max="20" step="0.01" value="0" aria-label="Time in seconds"><output>0.00 s</output></footer>
+<div id="status" role="status">Loading. Serve the demo folder over HTTP if nothing appears.</div>
+<script type="module">
+const scenes = {film:'./film.js', village:'./detail/village.js', rig:'./detail/acting.js', sheet:'./detail/sheet.js'}
+const select = document.querySelector('select')
+const seek = document.querySelector('input')
+const readout = document.querySelector('output')
+const play = document.querySelector('button')
+const status = document.querySelector('#status')
+const chosen = new URLSearchParams(location.search).get('scene')
+select.value = Object.hasOwn(scenes, chosen) ? chosen : 'film'
+select.onchange = () => location.search = '?scene=' + select.value
+try {
+  await import(scenes[select.value])
+  const deadline = performance.now() + 12000
+  while (!window.READY) {
+    if (performance.now() > deadline) throw Error('Scene timed out. Check that the Kanit fonts loaded.')
+    await new Promise(done => setTimeout(done, 40))
+  }
+  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches
+  let offset = 0, start = performance.now()
+  seek.max = window.DUR
+  function draw(t) {
+    window.render(t)
+    seek.value = t
+    readout.textContent = t.toFixed(2) + ' s'
+  }
+  function update() {play.textContent = playing ? 'Pause' : 'Play'}
+  play.onclick = () => {
+    playing = !playing
+    offset = Number(seek.value) % window.DUR
+    start = performance.now()
+    update()
+  }
+  seek.oninput = () => {playing = false; update(); draw(Number(seek.value))}
+  function tick(time) {
+    if (playing) draw((offset + Math.max(0,time-start)/1000) % window.DUR)
+    requestAnimationFrame(tick)
+  }
+  update()
+  draw(0)
+  requestAnimationFrame(tick)
+  status.textContent = select.value === 'film' ? 'Silent preview. The MP4 build adds the music and sound effects.' : 'Silent study. Drag the slider to inspect a pose.'
+} catch (e) { status.textContent = e.message; console.error(e) }
+</script>
+</html>
