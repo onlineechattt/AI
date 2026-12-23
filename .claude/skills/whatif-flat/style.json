@@ -1,0 +1,13 @@
+{
+  "slug": "whatif-flat",
+  "en": "What-If Flat",
+  "cn": "การ์ตูนแบน ถ้า…คุณ…",
+  "based_on": "midcentury-toon",
+  "borrows": ["dataviz"],
+  "size": "1080x1920",
+  "modes": ["knowledge", "funny-knowledge", "story-series"],
+  "dimensions": ["2d", "2.5d"],
+  "menus": "demo/detail/menus.js",
+  "line": "Animate vertical stories with expressive vector puppets, bilingual captions and illustrated explanations.",
+  "line_cn": "การ์ตูนเล่าเรื่องแนวตั้ง ตัวละครขยับตามข้อต่อ ซับไทยอังกฤษและภาพประกอบคำอธิบาย"
+}
