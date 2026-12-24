@@ -1,0 +1,13 @@
+{
+  "name": "ช่วยเบบี๋ไล่ยุง | lil bulle",
+  "short_name": "ไล่ยุง",
+  "lang": "th",
+  "start_url": "./",
+  "display": "fullscreen",
+  "background_color": "#9CC9F0",
+  "theme_color": "#9CC9F0",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
