@@ -7,21 +7,23 @@ const FIRST_TRAVEL = 4.2, LAST_TRAVEL = 2.2;
 const FIRST_GAP = 1.05, LAST_GAP = 0.55;
 const lerp = (a, b, t) => a + (b - a) * t;
 
-export function geometry(w, h) {
-  const baby = Math.min(w * 0.78, h * 0.58);
+// Docked: the child steps aside so cards or results fit beside or above.
+export function geometry(w, h, docked = false) {
+  const wide = w > h;
+  const baby = !docked ? Math.min(w * 0.78, h * 0.58) : wide ? Math.min(w * 0.42, h * 0.58) : Math.min(w * 0.53, h * 0.34);
   const top = h - baby * 0.97;
   const bug = Math.max(84, Math.min(170, Math.min(w, h) * 0.17));
-  return {w, h, baby, top, bug, cx: w / 2, cy: top + baby * 0.42, babyR: baby * 0.34, hitR: bug * 0.62};
+  return {w, h, baby, top, bug, cx: docked && wide ? w * 0.25 : w / 2, cy: top + baby * 0.42, babyR: baby * 0.34, hitR: bug * 0.62};
 }
 
-export function createGame(random = Math.random) {
-  return {random, time: 0, score: 0, spawned: 0, nextSpawn: 0, bugs: []};
+export function createGame(random = Math.random, round = ROUND) {
+  return {random, round, time: 0, score: 0, spawned: 0, nextSpawn: 0, bugs: []};
 }
 
 export function tick(game, dt) {
   const events = [];
   game.time += dt;
-  const pace = Math.min(1, game.time / ROUND);
+  const pace = Math.min(1, game.time / game.round);
   while (game.time >= game.nextSpawn) {
     game.bugs.push({
       id: ++game.spawned,

@@ -1,15 +1,18 @@
-// Round counts and the sound setting, kept on this device only.
+// Round counts and settings, kept on this device only.
 const KEY = 'lilbulle-booth-game';
+const MODES = ['care', 'mosquito'];
 const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 export function createStore(storage, now = () => new Date()) {
-  let state = {days: {}, sound: false};
+  const state = {days: {}, sound: false, mode: 'care'};
   try {
     const saved = JSON.parse(storage.getItem(KEY));
     if (isObject(saved)) {
       state.sound = saved.sound === true;
-      if (isObject(saved.days)) for (const [date, d] of Object.entries(saved.days))
-        if (isObject(d)) state.days[date] = {started: Number(d.started) || 0, finished: Number(d.finished) || 0};
+      if (MODES.includes(saved.mode)) state.mode = saved.mode;
+      if (isObject(saved.days)) for (const [date, day] of Object.entries(saved.days)) for (const mode of MODES)
+        if (isObject(day) && isObject(day[mode]))
+          (state.days[date] ??= {})[mode] = {started: Number(day[mode].started) || 0, finished: Number(day[mode].finished) || 0};
     }
   } catch { /* damaged or blocked storage: start fresh */ }
 
@@ -19,14 +22,17 @@ export function createStore(storage, now = () => new Date()) {
     return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
   };
   return {
-    bump(what) {
-      const day = state.days[today()] ??= {started: 0, finished: 0};
-      day[what]++;
+    bump(what, mode) {
+      const count = (state.days[today()] ??= {})[mode] ??= {started: 0, finished: 0};
+      count[what]++;
       save();
     },
-    days: () => Object.entries(state.days).sort(([a], [b]) => b.localeCompare(a)).map(([date, d]) => ({date, ...d})),
+    days: () => Object.entries(state.days).sort(([a], [b]) => b.localeCompare(a))
+      .flatMap(([date, day]) => MODES.filter(mode => day[mode]).map(mode => ({date, mode, ...day[mode]}))),
     clear() { state.days = {}; save(); },
     get sound() { return state.sound; },
     set sound(on) { state.sound = on; save(); },
+    get mode() { return state.mode; },
+    set mode(mode) { state.mode = mode; save(); },
   };
 }

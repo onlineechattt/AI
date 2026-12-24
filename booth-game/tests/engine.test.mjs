@@ -85,3 +85,17 @@ test('touch target is finger sized on small and large screens', () => {
   for (const [w, h] of [[375, 667], [768, 1024], [1920, 1080]])
     assert.ok(geometry(w, h).hitR >= 44);
 });
+
+test('a short round has the full change of pace squeezed in', () => {
+  const game = createGame(Math.random, 10);
+  run(game, 10);
+  assert.ok(game.spawned >= 11 && game.spawned <= 16, `spawned ${game.spawned}`);
+  assert.ok(game.bugs.at(-1).travel < 2.6);
+});
+
+test('docked child leaves the promised half of the screen free', () => {
+  const land = geometry(...LAND, true), port = geometry(...PORT, true);
+  assert.ok(land.cx + land.baby / 2 <= LAND[0] * 0.48);
+  assert.ok(port.top >= PORT[1] * 0.58);
+  assert.equal(port.cx, PORT[0] / 2);
+});

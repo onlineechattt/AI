@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>ช่วยเบบี๋ไล่ยุง | lil bulle</title>
+<title>ช่วยน้องหน่อย | lil bulle</title>
 <meta name="theme-color" content="#9CC9F0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex">
@@ -24,13 +24,14 @@
     <path fill="#FFF9EA" d="M-40 420V352c0-34 32-56 62-46 12-34 62-42 86-12 26-26 76-30 96-2 28-30 80-24 94 8 32-16 72 2 74 34 34-4 60 18 60 44v42z"/>
     <!-- body -->
     <path fill="#5E93CF" d="M200 262c62 0 92 36 98 96 2 20-14 30-34 30H136c-20 0-36-10-34-30 6-60 36-96 98-96z"/>
-    <path fill="#FFF9EA" d="M172 346c-12 0-19-7-19-16s8-16 18-15c3-12 13-19 25-19 13 0 23 8 26 20 13-3 25 4 25 16 0 8-7 14-17 14z"/>
+    <text x="200" y="362" text-anchor="middle" class="age">3</text>
     <g class="arm arm-l"><path fill="#5E93CF" d="M132 288c-26 10-46 30-52 54l30 14c8-18 22-30 38-36z"/><circle cx="92" cy="350" r="19" fill="#FFD9BD"/></g>
     <g class="arm arm-r"><path fill="#5E93CF" d="M268 288c26 10 46 30 52 54l-30 14c-8-18-22-30-38-36z"/><circle cx="308" cy="350" r="19" fill="#FFD9BD"/></g>
     <g id="head">
       <circle cx="72" cy="174" r="25" fill="#FFD0B0"/><circle cx="328" cy="174" r="25" fill="#FFD0B0"/>
       <path fill="#FFE1C9" d="M200 40c78 0 128 52 128 124 0 70-54 116-128 116S72 234 72 164C72 92 122 40 200 40z"/>
-      <path fill="none" stroke="#6B4A38" stroke-width="11" stroke-linecap="round" d="M196 46c-14-26 8-44 24-32 14 11 2 28-10 21"/>
+      <path fill="#6B4A38" d="M66 168C52 82 112 24 200 24s148 58 134 144c-8-6-14-20-18-36-10-6-20-16-26-28-18 12-44 10-58-6-16 14-46 16-64 2-14 14-42 18-60 6-6 12-14 20-22 26-4 16-10 30-20 36z"/>
+      <path fill="none" stroke="#6B4A38" stroke-width="13" stroke-linecap="round" d="M196 32c-12-22 6-34 18-24"/>
       <ellipse cx="116" cy="204" rx="25" ry="17" fill="#F7A79B" opacity=".75"/><ellipse cx="284" cy="204" rx="25" ry="17" fill="#F7A79B" opacity=".75"/>
       <g class="eyes-open">
         <g fill="#fff"><ellipse cx="144" cy="162" rx="29" ry="33"/><ellipse cx="256" cy="162" rx="29" ry="33"/></g>
@@ -40,14 +41,15 @@
       <g class="brow-sad" fill="none" stroke="#6B4A38" stroke-width="8" stroke-linecap="round"><path d="M118 118l40-14M282 118l-40-14"/></g>
       <path class="mouth-calm" fill="none" stroke="#8E4A40" stroke-width="8" stroke-linecap="round" d="M180 222q20 16 40 0"/>
       <path class="mouth-sad" fill="none" stroke="#8E4A40" stroke-width="8" stroke-linecap="round" d="M174 238q26-28 52 0"/>
-      <path class="mouth-happy" fill="#8E4A40" d="M164 214h72c4 0 6 3 5 7-4 22-20 36-41 36s-37-14-41-36c-1-4 1-7 5-7z"/>
+      <g class="mouth-happy"><path fill="#8E4A40" d="M164 214h72c4 0 6 3 5 7-4 22-20 36-41 36s-37-14-41-36c-1-4 1-7 5-7z"/><path fill="#fff" d="M172 214h56v7c0 4-3 6-6 6h-44c-3 0-6-2-6-6z"/></g>
     </g>
+    <g id="spots"></g>
   </svg>
 
   <div id="bugs" aria-hidden="true"></div>
 
   <section class="screen screen-attract">
-    <h1>ช่วยเบบี๋หน่อย!</h1>
+    <h1>ช่วยน้องหน่อย!</h1>
     <p class="call">แตะเพื่อเล่น</p>
   </section>
 
@@ -60,24 +62,50 @@
     <p class="hud"><span>ไล่ได้ <b id="score">0</b> ตัว</span><span>เหลือ <b id="left">20</b> วิ</span></p>
   </section>
 
+  <section class="screen screen-choose">
+    <h2><span id="trouble"></span><br>ใช้อะไรดี?</h2>
+    <div id="cards">
+      <button type="button" data-product="mozzie"><img src="img/mozzie.webp" alt="">สเปรย์กันยุง</button>
+      <button type="button" data-product="foam"><img src="img/foam.webp" alt="">โฟมอาบน้ำ</button>
+      <button type="button" data-product="lotion"><img src="img/lotion.webp" alt="">โลชั่น</button>
+    </div>
+    <p id="again-hint" role="status"></p>
+  </section>
+
+  <img id="prop" alt="">
+
+  <section class="screen screen-care">
+    <h2 id="task"></h2>
+    <p id="note"></p>
+  </section>
+
+  <section class="screen screen-cheer"><p class="cheer">เก่งมาก!</p></section>
+
   <section class="screen screen-result">
-    <h2>ไล่ยุงได้ <span id="total">0</span> ตัว</h2>
-    <div id="stars" role="img">
+    <h2 class="only-mosquito">ไล่ยุงได้ <span id="total">0</span> ตัว</h2>
+    <h2 class="only-care">ดูแลน้องครบแล้ว!</h2>
+    <div id="kit" class="only-care">
+      <figure><svg viewBox="0 0 100 96"><use href="#star"/></svg><img src="img/mozzie.webp" alt="สเปรย์กันยุง"></figure>
+      <figure><svg viewBox="0 0 100 96"><use href="#star"/></svg><img src="img/foam.webp" alt="โฟมอาบน้ำ"></figure>
+      <figure><svg viewBox="0 0 100 96"><use href="#star"/></svg><img src="img/lotion.webp" alt="โลชั่น"></figure>
+    </div>
+    <div id="stars" class="only-mosquito" role="img">
       <svg viewBox="0 0 100 96"><use href="#star"/></svg><svg viewBox="0 0 100 96"><use href="#star"/></svg><svg viewBox="0 0 100 96"><use href="#star"/></svg>
     </div>
     <p class="prize">โชว์หน้านี้กับทีมงาน<br>รับของรางวัล</p>
-    <p class="product">lil bulle MOZZIE GUARD</p>
+    <p class="product">MOZZIE GUARD ใช้กับเด็ก 2 ปีขึ้นไป</p>
     <button id="again" type="button">เล่นอีกครั้ง</button>
   </section>
 
   <section class="screen screen-staff">
     <h2>สำหรับทีมงาน</h2>
     <div class="table"><table>
-      <thead><tr><th>วันที่</th><th>เริ่มเล่น (รอบ)</th><th>เล่นจบ (รอบ)</th></tr></thead>
+      <thead><tr><th>วันที่</th><th>เกม</th><th>เริ่มเล่น (รอบ)</th><th>เล่นจบ (รอบ)</th></tr></thead>
       <tbody id="days"></tbody>
     </table></div>
     <p id="offline">กำลังเตรียมให้เล่นตอนไม่มีเน็ต</p>
     <div class="actions">
+      <button id="mode" type="button"></button>
       <button id="sound" type="button" aria-pressed="false">เปิดเสียง</button>
       <button id="clear" type="button">ล้างตัวเลข</button>
       <button id="close" type="button">กลับหน้าเกม</button>
@@ -89,6 +117,10 @@
 
 <svg width="0" height="0" class="defs" aria-hidden="true">
   <symbol id="cloud" viewBox="0 0 200 100"><path fill="#fff" d="M38 96C14 96 2 82 4 66s18-26 32-22C40 18 62 4 86 8c18 3 30 14 34 28 22-10 46 2 48 24 18 0 28 10 28 20s-10 16-24 16z"/></symbol>
+  <symbol id="mud" viewBox="-40 -40 80 80"><path fill="#8F6440" d="M-28-8c-6-16 12-26 24-18 10-10 32-4 30 12 12 6 8 26-6 26-2 16-24 18-30 6-14 6-30-10-18-26z"/><circle cx="26" cy="26" r="6" fill="#8F6440"/><circle cx="-32" cy="16" r="4.5" fill="#8F6440"/></symbol>
+  <symbol id="foam" viewBox="-40 -40 80 80"><g fill="#fff" stroke="#A9D2F2" stroke-width="2.5"><circle cx="-16" cy="8" r="17"/><circle cx="16" cy="10" r="18"/><circle cx="0" cy="-12" r="19"/><circle cx="24" cy="-14" r="9"/><circle cx="-26" cy="-14" r="8"/><circle cx="2" cy="22" r="11"/></g></symbol>
+  <symbol id="dry" viewBox="-40 -40 80 80"><path fill="#FFF1E4" d="M-30-4c-2-18 18-28 32-22 18-4 32 10 28 26 2 18-16 28-30 24-18 4-32-10-30-28z"/><path fill="none" stroke="#D9A585" stroke-width="3" stroke-linecap="round" d="M-18-8l10 6-2 10 10 6M4-16l4 9 11 1M8 6l8 6"/></symbol>
+  <symbol id="cream" viewBox="-40 -40 80 80"><path fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" d="M-24 14c-10-22 10-40 28-32 20 8 14 34-4 32-12-2-10-18 0-18"/></symbol>
   <symbol id="star" viewBox="0 0 100 96"><path stroke="#fff" stroke-width="5" stroke-linejoin="round" d="M50 5l13.5 28 30.5 4-22.5 21.5 5.5 30.500L50 74 23 89l5.5-30.500L6 37l30.5-4z"/></symbol>
   <symbol id="bug" viewBox="0 0 120 120">
     <g class="wings" fill="#fff" fill-opacity=".9" stroke="#43345E" stroke-width="3"><path d="M66 54C52 34 54 6 72 6s18 28 4 48z"/><path d="M74 56C74 32 90 10 104 18s0 32-22 42z"/></g>
