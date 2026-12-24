@@ -1,5 +1,5 @@
 // Saves the whole game on the device. Change VERSION whenever any file changes.
-const VERSION = 'lilbulle-booth-game-2';
+const VERSION = 'lilbulle-booth-game-3';
 const FILES = ['./', 'index.html', 'style.css', 'manifest.webmanifest',
   'js/main.js', 'js/engine.js', 'js/flow.js', 'js/stats.js', 'js/rub.js', 'js/sound.js',
   'fonts/mali-thai-500-normal.woff2', 'fonts/mali-thai-700-normal.woff2',

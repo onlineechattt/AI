@@ -3,7 +3,7 @@ import {ROUND} from './engine.js';
 
 export const COUNTDOWN = 3;
 export const SPRAY_ROUND = 10;
-export const STAGES = ['mozzie', 'foam', 'lotion'];   // each stage is named after the product that solves it
+export const STAGES = ['foam', 'lotion', 'mozzie'];   // each stage is named after the product that solves it
 const REPLAY_LOCK = 1.2, CARD_LOCK = 0.5, CHEER = 1.4, IDLE = 20;
 
 export function createFlow({mode, onChange = () => {}}) {

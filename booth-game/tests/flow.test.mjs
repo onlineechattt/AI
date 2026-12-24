@@ -24,8 +24,8 @@ test('mosquito game: attract, countdown, play, result', () => {
   pass(f, 0.4); assert.equal(f.screen, 'result');
 });
 
-test('care game: mosquitoes, bath, dry skin, then the result', () => {
-  assert.deepEqual(STAGES, ['mozzie', 'foam', 'lotion']);
+test('care game: bath, dry skin, mosquitoes, then the result', () => {
+  assert.deepEqual(STAGES, ['foam', 'lotion', 'mozzie']);
   const f = care();
   f.tap();
   for (const stage of [0, 1, 2]) {
@@ -41,14 +41,14 @@ test('a wrong product changes nothing and can be corrected', () => {
   f.tap(); pass(f, 0.6);
   assert.equal(f.pick('lotion'), 'wrong');
   assert.equal(f.screen, 'choose');
-  assert.equal(f.pick('mozzie'), 'right');
+  assert.equal(f.pick('foam'), 'right');
   assert.equal(f.screen, 'care');
 });
 
 test('cards ignore taps for the first moment', () => {
   const f = care();
   f.tap();
-  assert.equal(f.pick('mozzie'), null);
+  assert.equal(f.pick('foam'), null);
   assert.equal(f.screen, 'choose');
 });
 
@@ -58,7 +58,7 @@ test('abandoned choosing or rubbing returns to attract; touching keeps it open',
   assert.equal(f.screen, 'choose');
   pass(f, 6); assert.equal(f.screen, 'attract');
   f.tap(); doStage(f);
-  pass(f, 0.6); f.pick('foam');
+  pass(f, 0.6); f.pick('lotion');
   pass(f, 15); f.tap(); pass(f, 15); assert.equal(f.screen, 'care');
   pass(f, 6); assert.equal(f.screen, 'attract');
 });
@@ -74,7 +74,7 @@ test('a new player always starts at the first stage', () => {
 test('complete does nothing outside a rubbing stage', () => {
   const f = care();
   f.complete(); assert.equal(f.screen, 'attract');
-  f.tap(); pass(f, 0.6); f.pick('mozzie');
+  f.tap(); doStage(f); doStage(f); pass(f, 0.6); f.pick('mozzie');
   f.complete(); assert.equal(f.screen, 'care');
 });
 

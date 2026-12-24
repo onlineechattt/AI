@@ -130,13 +130,8 @@ const checks = {
     assert.equal(await t.screen(), 'choose');
     assert.match(await t.page.locator('#again-hint').innerText(), /ยังไม่ใช่/);
     await t.shot('land-1-choose');
-    await pick(t, 'mozzie');
-    for (let i = 0; i < 5; i++) { await t.pass(0.8); const [b] = await t.bugs(); if (b) await t.page.mouse.click(b.x, b.y); }
-    await t.pass(0.05); await t.shot('land-2-spray');
-    while (await t.screen() === 'care') await t.pass(0.5);
-    assert.equal(await t.screen(), 'cheer'); await t.shot('land-3-cheer');
-    for (const [n, product] of [[4, 'foam'], [6, 'lotion']]) {
-      await t.pass(2.5);
+    for (const [n, product] of [[2, 'foam'], [4, 'lotion']]) {
+      if (product !== 'foam') await t.pass(2.5);
       assert.equal(await t.screen(), 'choose');
       assert.equal((await spots(t)).length, 5);
       await t.shot(`land-${n}-choose-${product}`);
@@ -149,6 +144,12 @@ const checks = {
       await scrub(t);
       assert.equal(await t.screen(), 'cheer', product);
     }
+    await t.pass(2.5); assert.equal(await t.screen(), 'choose');
+    await pick(t, 'mozzie');
+    for (let i = 0; i < 5; i++) { await t.pass(0.8); const [b] = await t.bugs(); if (b) await t.page.mouse.click(b.x, b.y); }
+    await t.pass(0.05); await t.shot('land-6-spray');
+    while (await t.screen() === 'care') await t.pass(0.5);
+    assert.equal(await t.screen(), 'cheer'); await t.shot('land-7-cheer');
     await t.pass(2.5);
     assert.equal(await t.screen(), 'result');
     await staff(t);
@@ -164,7 +165,7 @@ const checks = {
       const t = await open(w, h, {mode}), at = `${w}x${h}-${mode}`;
       await inside(t, at); if (mode === 'care') await t.shot(`${at}-attract`);
       await t.page.mouse.click(w / 2, h / 2);
-      if (mode === 'care') for (const product of ['mozzie', 'foam', 'lotion']) {
+      if (mode === 'care') for (const product of ['foam', 'lotion', 'mozzie']) {
         await t.pass(1); await t.page.waitForTimeout(350); await inside(t, `${at} choose ${product}`);
         assert.ok(await clearOfChild(t, '#cards'), `${at}: cards cover the child`);
         await t.shot(`${at}-choose-${product}`);
