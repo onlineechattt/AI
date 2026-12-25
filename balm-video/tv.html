@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>กว่าจะมาเป็นโลชั่น — ตัวอย่างวิดีโอ</title>
+<style>
+  html,body{margin:0;background:#2b2118;}
+  canvas{display:block;margin:0 auto;max-width:100vw;width:100vw;height:auto;}
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// ===== กว่าจะมาเป็นโลชั่น : papercraft-style video, 16:9 TV / booth version (1920x1080) =====
+// Deterministic: render(t) draws the frame at time t (seconds).
+const W = 1920, H = 1080; const VW = 1080; // scenes are authored on a 1080-wide stage
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const FONT = '"Garuda","Sawasdee","Loma",sans-serif';
+
+// ---------- palette (warm paper, rice & honey) ----------
+const C = {
+  ground: '#EFE4CB', groundDark: '#E2D3B2',
+  ink: '#3B2716', shadow: 'rgba(120,72,28,0.38)', shadowSoft: 'rgba(120,72,28,0.22)',
+  lip: 'rgba(255,249,232,0.75)',
+  g1: '#7E9250', g2: '#97A85E', g3: '#B4BB72', g4: '#CBC88A',
+  gold: '#D9A848', goldD: '#B9822E', goldL: '#EBCB7A',
+  bran: '#A9703F', branD: '#83532C', branL: '#C99363',
+  rice: '#F6EEDB', riceD: '#E3D5B7',
+  oil: '#E2B23C', oilD: '#B8861F', oilL: '#F3D27A',
+  wax: '#F0C24A', waxD: '#C9952A',
+  shea: '#F3E6C4', sheaD: '#D6C298',
+  herb: '#6F8B5A', herbD: '#4F6A42',
+  tin: '#C9B79A', tinD: '#9C8A6C', tinL: '#E6D9BF',
+  red: '#B5513A', redD: '#8E3B28', cream: '#FBF4E2',
+  wood: '#9B6A44', woodD: '#74492B',
+};
+
+// ---------- seeded random ----------
+function rng(seed){ let a = seed>>>0; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+// ---------- paper fibre texture (built once) ----------
+const fibre = document.createElement('canvas'); fibre.width = 512; fibre.height = 512;
+(()=>{ const f = fibre.getContext('2d'); const r = rng(7);
+  const img = f.createImageData(512,512);
+  for(let i=0;i<img.data.length;i+=4){ const v = 128 + (r()-0.5)*70; img.data[i]=v; img.data[i+1]=v*0.96; img.data[i+2]=v*0.9; img.data[i+3]=255; }
+  f.putImageData(img,0,0);
+  f.globalAlpha = 0.35; f.strokeStyle = '#5a4630'; f.lineWidth = 0.7;
+  for(let i=0;i<500;i++){ const x=r()*512,y=r()*512,a=r()*Math.PI*2,l=6+r()*16; f.beginPath(); f.moveTo(x,y); f.quadraticCurveTo(x+Math.cos(a+0.6)*l*0.5,y+Math.sin(a+0.6)*l*0.5,x+Math.cos(a)*l,y+Math.sin(a)*l); f.stroke(); }
+})();
+let fibrePat = null;
+
+// ---------- motion helpers ----------
+const clamp = (v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const ease = x=>x<0?0:x>1?1:x*x*(3-2*x);
+// springy rise: 0 -> 1 with ~12% overshoot and a small quiver, settled by ~1s
+function spring(x){ if(x<=0) return 0; return 1 - Math.exp(-6.5*x)*Math.cos(10*x); }
+// hinge factor for a card: rises after `at`, folds down after `out`
+function hinge(t, at, out){
+  let p = spring((t-at)/1.0);
+  if(out!==undefined && t>out){ const q = ease((t-out)/0.45); p = p*(1-q); }
+  return p;
+}
+// scaleY of a card rotated about its base crease (p=1 upright)
+function hingeScale(p){ const ang = (1-p)*Math.PI/2; return Math.max(0, Math.cos(ang)); }
+
+// ---------- drawing a paper piece ----------
+// layers: [{path:Path2D, fill, line?}] first = silhouette. Drawn at (x,y)=base point, rising with p.
+function piece(x, y, p, layers, opt={}){
+  const s = hingeScale(p); if(s<=0.01) return;
+  ctx.save(); ctx.translate(x,y); if(opt.rot) ctx.rotate(opt.rot); ctx.scale(opt.flip?-1:1, s);
+  const sil = layers[0].path;
+  // contact + cast shadow (warm, to the lower right; shorter as it lies flat)
+  ctx.save(); ctx.shadowColor = C.shadow; ctx.shadowBlur = 22*s+4; ctx.shadowOffsetX = 16*s+2; ctx.shadowOffsetY = 10*s+2;
+  ctx.fillStyle = layers[0].fill; ctx.fill(sil); ctx.restore();
+  // printed layers, each with a short soft shadow and a pale lit lip
+  for(let i=0;i<layers.length;i++){
+    const L = layers[i];
+    ctx.save();
+    if(i>0){ ctx.save(); ctx.clip(sil); ctx.shadowColor = C.shadowSoft; ctx.shadowBlur = 6; ctx.shadowOffsetX = 3; ctx.shadowOffsetY = 3; ctx.fillStyle = L.fill; ctx.fill(L.path); ctx.restore(); }
+    else { ctx.fillStyle = L.fill; ctx.fill(L.path); }
+    // lip: pale line just inside the upper-left (lit) edges
+    ctx.save(); ctx.clip(L.path); ctx.translate(2.5,2.5); ctx.strokeStyle = C.lip; ctx.lineWidth = i===0?3:2; ctx.globalAlpha = 0.8; ctx.stroke(L.path); ctx.restore();
+    ctx.restore();
+  }
+  // fibre on the card
+  ctx.save(); ctx.clip(sil); ctx.globalAlpha = 0.10; ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = fibrePat; ctx.fillRect(-800,-1600,1600,1800); ctx.restore();
+  // cut edge: thin dark ink line at the silhouette
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 2.6; ctx.lineJoin = 'round'; ctx.stroke(sil);
+  ctx.restore();
+}
+
+// ---------- path builders (base at 0,0, up is negative y) ----------
+// Path2D.ellipse joins to the previous point with a line; start each ellipse as its own sub-path
+(()=>{ const oe = Path2D.prototype.ellipse; Path2D.prototype.ellipse = function(x,y,rx,ry,rot,s0,e0,ccw){
+  this.moveTo(x + rx*Math.cos(rot)*Math.cos(s0) - ry*Math.sin(rot)*Math.sin(s0), y + rx*Math.sin(rot)*Math.cos(s0) + ry*Math.cos(rot)*Math.sin(s0));
+  return oe.call(this,x,y,rx,ry,rot,s0,e0,ccw); }; })();
+function P(fn){ const p = new Path2D(); fn(p); return p; }
+function rrect(x,y,w,h,r){ return P(p=>{ p.roundRect(x,y,w,h,r); }); }
+function ellipse(cx,cy,rx,ry,rot=0){ return P(p=>p.ellipse(cx,cy,rx,ry,rot,0,Math.PI*2)); }
+function hillPath(w,h,seed,bumps=4){ const r = rng(seed); return P(p=>{
+  p.moveTo(-w/2,0); let x=-w/2; const step = w/bumps;
+  p.lineTo(-w/2,-h*0.55);
+  for(let i=0;i<bumps;i++){ const nx = x+step; const peak = -h*(0.75+r()*0.25); p.bezierCurveTo(x+step*0.2,peak, nx-step*0.2,peak, nx,-h*(0.5+r()*0.15)); x = nx; }
+  p.lineTo(w/2,0); p.closePath(); }); }
+function stripesInHill(w,h,seed,color){ const r=rng(seed); return P(p=>{ for(let i=0;i<7;i++){ const y=-h*0.12-i*h*0.07; const x0=-w/2+r()*w*0.3; p.roundRect(x0,y,w*(0.25+r()*0.4),h*0.025,6); } }); }
+
+// rice stalk: stem + drooping golden grains
+function riceStalk(seed, h=260){ const r=rng(seed); const lean = (r()-0.5)*30;
+  const stem = P(p=>{ p.moveTo(-7,0); p.quadraticCurveTo(-6+lean*0.3,-h*0.6, lean-4,-h); p.lineTo(lean+6,-h+4); p.quadraticCurveTo(6+lean*0.3,-h*0.6,7,0); p.closePath();
+    // leaves
+    p.moveTo(-4,-h*0.25); p.quadraticCurveTo(-60,-h*0.45,-70-r()*20,-h*0.42); p.quadraticCurveTo(-40,-h*0.33,-2,-h*0.3); p.closePath();
+    p.moveTo(4,-h*0.4); p.quadraticCurveTo(60,-h*0.6,76+r()*20,-h*0.56); p.quadraticCurveTo(44,-h*0.48,4,-h*0.45); p.closePath(); });
+  const grains = P(p=>{ for(let i=0;i<9;i++){ const t=i/8; const gx = lean + 10 + t*55; const gy = -h + 10 + t*t*90 + i*4; p.ellipse(gx + (i%2?12:-4), gy, 9, 15, 0.6, 0, Math.PI*2); } });
+  const sil = new Path2D(); sil.addPath(stem); sil.addPath(grains);
+  return [{path:sil, fill:C.g1},{path:grains, fill:C.gold}];
+}
+
+// ---------- the printed ground ----------
+function drawGround(t){
+  ctx.fillStyle = C.ground; ctx.fillRect(-200,-200,W+400,H+400);
+  // torn lighter/darker regions to keep the floor alive
+  const r = rng(3);
+  for(let i=0;i<9;i++){ const x=r()*W, y=r()*H, rx=160+r()*260, ry=90+r()*140;
+    ctx.save(); ctx.globalAlpha=0.5; ctx.fillStyle = i%2?C.groundDark:'#F5ECD7';
+    ctx.beginPath(); for(let k=0;k<=28;k++){ const a=k/28*Math.PI*2; const j=1+(rng(i*99+k)()-0.5)*0.12; const px=x+Math.cos(a)*rx*j, py=y+Math.sin(a)*ry*j; k?ctx.lineTo(px,py):ctx.moveTo(px,py);} ctx.fill(); ctx.restore(); }
+}
+
+// ---------- text banner card ----------
+let BQ = [], LATE = [], CAM = null; const BANNER = {x:430, y:520};
+function banner(t, at, out, lines){ BQ.push([t, at, out, lines]); }
+function drawBanner(t, at, out, lines){
+  const p = hinge(t, at, out); if(p<=0.01) return;
+  let size = 66; ctx.font = `bold ${size}px ${FONT}`;
+  let w = Math.max(...lines.map(l=>ctx.measureText(l).width)) + 110;
+  while(w > 790 && size > 40){ size -= 2; ctx.font = `bold ${size}px ${FONT}`; w = Math.max(...lines.map(l=>ctx.measureText(l).width)) + 110; }
+  const y = BANNER.y;
+  const lh = size*1.42; const h = lines.length*lh + 60;
+  const sil = rrect(-w/2,-h,w,h,26);
+  const band = rrect(-w/2+16,-h+16,w-32,h-32,18);
+  const s = hingeScale(p);
+  piece(BANNER.x, y+h/2, p, [{path:sil, fill:C.cream},{path:band, fill:'#F8EBCB'}]);
+  if(s>0.05){ ctx.save(); ctx.translate(BANNER.x, y+h/2); ctx.scale(1,s);
+    ctx.fillStyle = C.ink; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font = `bold ${size}px ${FONT}`;
+    lines.forEach((l,i)=>{ ctx.fillText(l, 0, -h + 30 + lh*(i+0.5)); });
+    ctx.restore(); }
+}
+// small tag card with text
+function tag(t, x, y, at, out, text, fill=C.cream, size=44){
+  const p = hinge(t, at, out); if(p<=0.01) return;
+  ctx.font = `bold ${size}px ${FONT}`; const w = ctx.measureText(text).width + 56, h = size*1.7;
+  piece(x, y, p, [{path:rrect(-w/2,-h,w,h,16), fill}]);
+  const s = hingeScale(p); if(s>0.05){ ctx.save(); ctx.translate(x,y); ctx.scale(1,s); ctx.fillStyle=C.ink; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font=`bold ${size}px ${FONT}`; ctx.fillText(text,0,-h/2+2); ctx.restore(); }
+}
+function arrow(t, x1,y1,x2,y2, at, out){
+  const p = hinge(t,at,out); if(p<=0.05) return; const k = ease((t-at)/0.6)*(out!==undefined&&t>out?1-ease((t-out)/0.4):1);
+  const x = x1+(x2-x1)*k, y = y1+(y2-y1)*k; ctx.save(); ctx.strokeStyle=C.ink; ctx.lineWidth=7; ctx.lineCap='round'; ctx.setLineDash([2,16]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x,y); ctx.stroke(); ctx.restore();
+}
+
+// ================= SCENES =================
+const SCENES = [
+  {start:0,   end:6.4},  // 1 field
+  {start:6.4, end:13.2}, // 2 grain (with the hook line)
+  {start:13.2,end:18.6}, // 3 milling -> bran
+  {start:18.6,end:24.2}, // 4 oil
+  {start:24.2,end:29.6}, // 5 other ingredients
+  {start:29.6,end:43.4}, // 6 skin barrier
+  {start:43.4,end:48.6}, // 7 mix & pour
+  {start:48.6,end:57.6}, // 8 final
+];
+const DURATION = 57.6;
+
+function sceneField(t, a, b){
+  const out = b-0.7;
+  banner(t, a+0.2, a+2.7, ['โลชั่นหลอดนี้','เริ่มต้นจากที่นี่']);
+  banner(t, a+3.1, out, ['ทุ่งนาที่มี','รวงข้าวสีทอง']);
+  // wide nested hill sails stepped in value (back first)
+  const hills = [[C.g4,1500,560,11,1250,500],[C.g4,1200,520,21,350,520],[C.g3,1400,500,12,1500,610],[C.g3,1300,460,22,500,630],[C.g2,1600,420,13,1150,720],[C.g1,2200,360,14,900,830]];
+  hills.forEach((h,i)=>{ const [col,w,hh,sd,x,y]=h;
+    piece(x, y, hinge(t,a+0.25+i*0.06,out), [{path:hillPath(w,hh*0.5,sd,5), fill:col},{path:stripesInHill(w,hh*0.5,sd+50), fill: i<4?C.goldL:C.g3}]); });
+  // a small hut (folded box)
+  const hp = hinge(t,a+0.6,out);
+  ctx.save(); ctx.translate(1560,700); ctx.scale(0.8,0.8);
+  piece(0, 0, hp, [{path:P(p=>{p.moveTo(-90,0);p.lineTo(-90,-110);p.lineTo(0,-190);p.lineTo(90,-110);p.lineTo(90,0);p.closePath();}), fill:C.wood},
+    {path:P(p=>{p.moveTo(-115,-100);p.lineTo(0,-205);p.lineTo(115,-100);p.lineTo(95,-90);p.lineTo(0,-175);p.lineTo(-95,-90);p.closePath();}), fill:C.red},
+    {path:rrect(-25,-75,50,75,6), fill:C.woodD},{path:rrect(35,-80,36,32,4), fill:C.goldL}]);
+  ctx.restore();
+  // rows of rice stalks across the whole width, nearer rows bigger
+  for(let row=0;row<3;row++){ for(let i=0;i<12;i++){ const sd = row*20+i; const r=rng(sd+300);
+    const x = 60 + i*165 + (row%2)*80 + (r()-0.5)*30; const y = 860 + row*105; const h = (230+row*70+r()*40)*0.72;
+    const sway = Math.sin(t*1.6 + i*0.7 + row)*0.025;
+    ctx.save(); ctx.translate(x,y); ctx.scale(0.72,0.72);
+    piece(0, 0, hinge(t, a+0.8+row*0.12+i*0.03, out), riceStalk(sd, h/0.72), {rot:sway}); ctx.restore(); } }
+  // two paper birds crossing
+  for(let k=0;k<2;k++){ const u = (t-a-1.2-k*0.5)/4; if(u>0 && u<1 && t<out){ const x = -80 + u*(W+160), y = 200 + k*60 + Math.sin(u*9)*16; const fl = Math.sin(t*9+k)*0.6;
+    ctx.save(); ctx.translate(x,y); ctx.fillStyle=C.ink; ctx.beginPath(); ctx.moveTo(-30,-14*fl); ctx.quadraticCurveTo(-12,-4,0,4); ctx.quadraticCurveTo(12,-4,30,-14*fl); ctx.quadraticCurveTo(12,4,0,10); ctx.quadraticCurveTo(-12,4,-30,-14*fl); ctx.fill(); ctx.restore(); } }
+}
+
+function sceneGrain(t, a, b){
+  const out = b-0.7;
+  banner(t, a+0.2, a+1.9, ['แปลกใจใช่ไหมล่ะ?'], 380, 76);
+  banner(t, a+2.3, out, ['ในเมล็ดข้าวหนึ่งเม็ด','มี "รำข้าว" เป็นชั้นบาง ๆ']);
+  const cx = VW/2, base = 1430;
+  // giant cut grain: husk -> bran -> white kernel (stepped layers)
+  const husk = ellipse(0,-330,250,330,0);
+  const bran = ellipse(0,-330,205,285,0);
+  const kern = ellipse(0,-330,175,252,0);
+  const huskLines = P(p=>{ for(let i=-3;i<=3;i++){ p.ellipse(i*58,-330,10,300-Math.abs(i)*35,0,0,Math.PI*2); } });
+  piece(cx, base, hinge(t,a+1.95,out), [{path:husk, fill:C.gold},{path:huskLines, fill:C.goldD}]);
+  piece(cx, base, hinge(t,a+2.50,out), [{path:bran, fill:C.bran},{path:P(p=>{const r=rng(5); for(let i=0;i<26;i++){const ang=r()*Math.PI*2; p.ellipse(Math.cos(ang)*190, -330+Math.sin(ang)*270, 9,6,ang,0,Math.PI*2);} }), fill:C.branD}]);
+  piece(cx, base, hinge(t,a+3.05,out), [{path:kern, fill:C.rice},{path:ellipse(-55,-400,45,110,0.2), fill:'#FFFAF0'}]);
+  // labels
+  tag(t, 230, 760, a+3.60, out, 'แกลบ', C.goldL);
+  tag(t, 860, 1060, a+2.3, out, 'รำข้าว', C.branL);
+  tag(t, 540, 1650, a+4.20, out, 'ข้าวสาร', C.cream);
+  tag(t, 540, 1790, a+4.50, out, 'รำข้าวมีเพียงราว 1 ใน 10 ของเมล็ด', '#F8EBCB', 40);
+}
+
+function sceneMill(t, a, b){
+  const out = b-0.7;
+  banner(t, a+0.2, out, ['สีข้าวเปลือก 12 ตัน','แยกเอา "รำข้าว" ออกมา'], 330, 64);
+  // the mill: folded box with hopper
+  const mp = hinge(t,a+0.35,out);
+  piece(330, 1250, mp, [
+    {path:P(p=>{ p.moveTo(-150,0); p.lineTo(-150,-260); p.lineTo(-210,-420); p.lineTo(210,-420); p.lineTo(150,-260); p.lineTo(150,0); p.closePath(); }), fill:C.red},
+    {path:rrect(-120,-230,240,150,14), fill:C.redD},
+    {path:P(p=>{ for(let i=0;i<4;i++) p.roundRect(-110+i*60,-400,26,120,8); }), fill:'#C96A50'},
+    {path:ellipse(0,-160,48,48), fill:C.goldL}, {path:ellipse(0,-160,18,18), fill:C.ink}]);
+  // spinning wheel spokes (printed)
+  const wp = hingeScale(mp); if(wp>0.2){ ctx.save(); ctx.translate(330,1250-160*wp); ctx.scale(1,wp); ctx.rotate(t*3); ctx.strokeStyle=C.ink; ctx.lineWidth=6; for(let i=0;i<3;i++){ ctx.rotate(Math.PI/3); ctx.beginPath(); ctx.moveTo(-40,0); ctx.lineTo(40,0); ctx.stroke(); } ctx.restore(); }
+  // falling paddy into hopper
+  if(t>a+0.9 && t<out){ for(let i=0;i<10;i++){ const u = ((t*0.9 + i/10)%1); const x = 290 + (i%4)*26, y = 640 + u*240; ctx.save(); ctx.translate(x,y); ctx.rotate(i); ctx.fillStyle=C.gold; ctx.strokeStyle=C.ink; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(0,0,8,14,0,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.restore(); } }
+  // output piles: white rice + bran mound (grows)
+  const grow = ease((t-a-1.2)/2.4);
+  const pileH = 60 + 170*grow;
+  piece(720, 1480, hinge(t,a+1.0,out), [{path:P(p=>{p.moveTo(-200,0); p.bezierCurveTo(-150,-pileH*1.2, 150,-pileH*1.2, 200,0); p.closePath();}), fill:C.bran},
+    {path:P(p=>{const r=rng(9); for(let i=0;i<30;i++){ const x=(r()-0.5)*300, y=-r()*pileH*0.8; p.ellipse(x,y,7,5,r()*3,0,Math.PI*2);} }), fill:C.branL}]);
+  piece(330, 1560, hinge(t,a+1.1,out), [{path:P(p=>{p.moveTo(-170,0); p.bezierCurveTo(-120,-190, 120,-190, 170,0); p.closePath();}), fill:C.rice},
+    {path:P(p=>{const r=rng(11); for(let i=0;i<24;i++){ const x=(r()-0.5)*240, y=-r()*110; p.ellipse(x,y,6,11,r()*3,0,Math.PI*2);} }), fill:C.riceD}]);
+  tag(t, 720, 1610, a+1.6, out, 'รำข้าว', C.branL);
+  tag(t, 330, 1690, a+1.8, out, 'ข้าวสาร', C.cream);
+}
+
+function sceneOil(t, a, b){
+  const out = b-0.7;
+  banner(t, a+0.2, out, ['รำข้าวจากข้าว 12 ตัน','สกัดน้ำมันได้ราว 12 ลิตร'], 330, 62);
+  // bran sack
+  piece(250, 1350, hinge(t,a+0.35,out), [
+    {path:P(p=>{ p.moveTo(-140,0); p.bezierCurveTo(-175,-200,-120,-330,-70,-360); p.lineTo(70,-360); p.bezierCurveTo(120,-330,175,-200,140,0); p.closePath(); }), fill:'#D8C29A'},
+    {path:rrect(-80,-245,160,110,12), fill:C.branL},
+    {path:rrect(-60,-385,120,40,10), fill:C.woodD}]);
+  ctx.save(); const sp = hingeScale(hinge(t,a+0.35,out)); if(sp>0.2){ ctx.translate(250,1350); ctx.scale(1,sp); ctx.fillStyle=C.ink; ctx.font=`bold 40px ${FONT}`; ctx.textAlign='center'; ctx.fillText('รำข้าว',0,-178); } ctx.restore();
+  // big oil drop that falls into the bottle
+  const dt = (t-a-1.4) % 1.3; const dropOn = t>a+1.4 && t<out-0.2;
+  if(dropOn){ const u = clamp(dt/0.9); const y = 820 + u*u*300; const s = 1;
+    ctx.save(); ctx.translate(730, y); ctx.scale(s,s);
+    const d = P(p=>{ p.moveTo(0,-60); p.bezierCurveTo(30,-20,44,8,44,26); p.arc(0,26,44,0,Math.PI); p.bezierCurveTo(-44,8,-30,-20,0,-60); });
+    ctx.shadowColor=C.shadow; ctx.shadowBlur=14; ctx.shadowOffsetX=10; ctx.shadowOffsetY=6; ctx.fillStyle=C.oil; ctx.fill(d); ctx.shadowColor='transparent';
+    ctx.fillStyle=C.oilL; ctx.beginPath(); ctx.ellipse(-14,16,10,18,0.3,0,Math.PI*2); ctx.fill(); ctx.strokeStyle=C.ink; ctx.lineWidth=2.6; ctx.stroke(d); ctx.restore(); }
+  // bottle with rising oil level
+  const bp = hinge(t,a+0.6,out); const lvl = ease((t-a-1.4)/3.2);
+  const bottle = P(p=>{ p.moveTo(-130,0); p.lineTo(-130,-300); p.quadraticCurveTo(-130,-360,-50,-390); p.lineTo(-50,-450); p.lineTo(50,-450); p.lineTo(50,-390); p.quadraticCurveTo(130,-360,130,-300); p.lineTo(130,0); p.closePath(); });
+  const fillH = 40 + 260*lvl;
+  piece(730, 1470, bp, [{path:bottle, fill:'#EDE6D2'},{path:rrect(-114,-fillH-12,228,fillH,14), fill:C.oil},{path:rrect(-100,-fillH-4,60,fillH-20,10), fill:C.oilL},
+    {path:rrect(-60,-490,120,50,10), fill:C.goldD},{path:rrect(-95,-230,190,90,12), fill:C.cream}]);
+  const bs = hingeScale(bp); if(bs>0.2){ ctx.save(); ctx.translate(730,1470); ctx.scale(1,bs); ctx.fillStyle=C.ink; ctx.font=`bold 34px ${FONT}`; ctx.textAlign='center'; ctx.fillText('น้ำมันรำข้าว',0,-185); ctx.font=`bold 40px ${FONT}`; ctx.fillStyle=C.redD; ctx.fillText('12 ลิตร',0,-145); ctx.restore(); }
+  arrow(t, 400, 1150, 580, 1150, a+1.0, out);
+  tag(t, 540, 1700, a+2.2, out, '* ตัวเลขโดยประมาณ', '#F8EBCB', 36);
+}
+
+function sceneIngredients(t, a, b){
+  const out = b-0.7;
+  banner(t, a+0.2, out, ['รวมกับสารสกัดจากธรรมชาติ','ในสูตรโอเมก้า 3-6-9'], 330, 62);
+  // 1 rice bran oil bottle (small)
+  piece(270, 1060, hinge(t,a+0.4,out), [{path:P(p=>{ p.moveTo(-80,0); p.lineTo(-80,-200); p.quadraticCurveTo(-80,-240,-30,-260); p.lineTo(-30,-300); p.lineTo(30,-300); p.lineTo(30,-260); p.quadraticCurveTo(80,-240,80,-200); p.lineTo(80,0); p.closePath(); }), fill:C.oil},{path:rrect(-60,-160,120,70,10), fill:C.cream},{path:rrect(-40,-330,80,34,8), fill:C.goldD}]);
+  tag(t, 270, 1150, a+0.9, out, 'น้ำมันรำข้าว', C.oilL, 38);
+  // 4 organic water lily (lotus) — from the product box
+  const lotusPetals = P(p=>{ for(let k=-2;k<=2;k++){ const an=k*0.42; p.moveTo(0,-170); p.quadraticCurveTo(Math.sin(an)*150-40*Math.cos(an),-170-Math.cos(an)*90, Math.sin(an)*170,-170-Math.cos(an)*170); p.quadraticCurveTo(Math.sin(an)*150+40*Math.cos(an),-170-Math.cos(an)*90, 0,-170); p.closePath(); } });
+  const lotusSil = new Path2D(); lotusSil.addPath(lotusPetals);
+  lotusSil.addPath(P(p=>{ p.moveTo(-8,0); p.lineTo(-8,-150); p.lineTo(8,-150); p.lineTo(8,0); p.closePath(); p.ellipse(0,-150,150,40,0,0,Math.PI*2); }));
+  piece(810, 1060, hinge(t,a+0.6,out), [
+    {path:lotusSil, fill:C.herb},
+    {path:P(p=>{ p.moveTo(-8,0); p.lineTo(-8,-150); p.lineTo(8,-150); p.lineTo(8,0); p.closePath(); p.ellipse(0,-150,150,40,0,0,Math.PI*2); }), fill:C.herb},
+    {path:P(p=>{ for(let k=-2;k<=2;k++){ const an=k*0.42; p.moveTo(0,-170); p.quadraticCurveTo(Math.sin(an)*150-40*Math.cos(an),-170-Math.cos(an)*90, Math.sin(an)*170,-170-Math.cos(an)*170); p.quadraticCurveTo(Math.sin(an)*150+40*Math.cos(an),-170-Math.cos(an)*90, 0,-170); p.closePath(); } }), fill:'#E7A0A6'},
+    {path:P(p=>{ for(let k=-1;k<=1;k++){ const an=k*0.45; p.moveTo(0,-170); p.quadraticCurveTo(Math.sin(an)*90-28,-230, Math.sin(an)*100,-170-Math.cos(an)*120); p.quadraticCurveTo(Math.sin(an)*90+28,-230, 0,-170); p.closePath(); } }), fill:'#F4C9C9'},
+    {path:ellipse(0,-175,26,14), fill:C.goldL}]);
+  tag(t, 810, 1150, a+1.1, out, 'สารสกัดน้ำมันบัว', '#F8DADA', 38);
+  // omega 3-6-9 badge (three stacked discs)
+  const ob = hinge(t,a+1.4,out);
+  piece(540, 1540, ob, [{path:rrect(-300,-230,600,230,40), fill:'#F6C9A0'},{path:rrect(-280,-210,560,190,30), fill:'#FBE6CF'},
+    {path:P(p=>{ [-170,0,170].forEach(x=>p.ellipse(x,-115,62,62,0,0,Math.PI*2)); }), fill:'#EE9A4F'},
+    {path:P(p=>{ [-170,0,170].forEach(x=>p.ellipse(x,-115,46,46,0,0,Math.PI*2)); }), fill:'#F7B877'}]);
+  const os = hingeScale(ob); if(os>0.2){ ctx.save(); ctx.translate(540,1540); ctx.scale(1,os); ctx.fillStyle=C.ink; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font=`bold 64px ${FONT}`; [['3',-170],['6',0],['9',170]].forEach(([n,x])=>ctx.fillText(n,x,-112)); ctx.restore(); }
+  tag(t, 540, 1640, a+1.7, out, 'โอเมก้า 3-6-9', '#F8EBCB', 40);
+  tag(t, 540, 1760, a+2.1, out, '* และส่วนผสมอื่นตามสูตรผลิตภัณฑ์', '#F8EBCB', 36);
+}
+
+function sceneMix(t, a, b){
+  const out = b-0.7;
+  banner(t, a+0.2, out, ['ผสมเป็นเนื้อโลชั่น','แล้วบรรจุลงหลอด']);
+  // pot (folded volume) with swirl
+  const pp = hinge(t,a+0.35,out);
+  piece(400, 1150, pp, [{path:P(p=>{ p.moveTo(-210,-260); p.lineTo(210,-260); p.lineTo(180,0); p.lineTo(-180,0); p.closePath(); }), fill:'#8A8F8C'},
+    {path:rrect(-230,-290,460,46,18), fill:'#A9AEAA'},{path:ellipse(0,-268,190,18), fill:'#FBF1E4'},
+    {path:rrect(-300,-230,90,30,12), fill:C.woodD},{path:rrect(-150,-150,300,26,10), fill:'#767B78'}]);
+  // spoon stirring
+  const ps = hingeScale(pp); if(ps>0.3 && t<a+3.0){ ctx.save(); ctx.translate(400 + Math.sin(t*4)*90, 1150-300*ps); ctx.rotate(0.35+Math.sin(t*4)*0.15);
+    ctx.fillStyle=C.wood; ctx.strokeStyle=C.ink; ctx.lineWidth=2.6; ctx.beginPath(); ctx.roundRect(-10,-300,20,280,8); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.ellipse(0,0,30,44,0,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  // steam curls (paper life)
+  for(let i=0;i<3;i++){ const u=((t*0.35+i/3)%1); if(t>a+0.8 && t<out){ ctx.save(); ctx.globalAlpha = 0.55*(1-u); ctx.strokeStyle='#FFFFFF'; ctx.lineWidth=10; ctx.lineCap='round'; ctx.beginPath(); const x=330+i*70; const y=840-u*220; ctx.moveTo(x,y); ctx.bezierCurveTo(x+30,y-40,x-30,y-80,x,y-120); ctx.stroke(); ctx.restore(); } }
+  // pour stream + three tubes filling (open end up, cap down)
+  const pourOn = t>a+2.4 && t<out-0.2;
+  for(let i=0;i<3;i++){ const x = 300 + i*240; const y=1720;
+    const fill = ease((t - (a+2.4+i*0.7))/0.7);
+    const body = P(p=>{ p.moveTo(-55,-60); p.lineTo(-80,-330); p.lineTo(80,-330); p.lineTo(55,-60); p.closePath(); });
+    const lvl = 250*fill;
+    piece(x, y, hinge(t,a+0.7+i*0.12,out), [
+      {path:P(p=>{ p.addPath(body); p.roundRect(-40,-62,80,62,10); }), fill:'#F1F1EC'},
+      {path:rrect(-40,-62,80,62,10), fill:'#E2E2DC'},
+      {path:P(p=>{ const k=lvl/270; p.moveTo(-55,-60); p.lineTo(-55-25*k,-60-lvl); p.lineTo(55+25*k,-60-lvl); p.lineTo(55,-60); p.closePath(); }), fill:'#FBF1E4'},
+      {path:rrect(-58,-250,116,120,14), fill:'#FBE6CF'},
+      {path:rrect(-58,-150,116,20,6), fill:'#F2A35C'}]);
+    { const ts = hingeScale(hinge(t,a+0.7+i*0.12,out)); if(ts>0.2){ ctx.save(); ctx.translate(x,y); ctx.scale(1,ts); drawLogo(0,-195,74); ctx.restore(); } }
+    if(pourOn && t>a+2.4+i*0.7 && t<a+3.1+i*0.7){ ctx.save(); ctx.fillStyle='#FBF1E4'; ctx.strokeStyle=C.ink; ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(x-9,1160,18,y-330-1160,9); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  }
+}
+
+function sceneBarrier(t, a, b){
+  const out = b-0.7, mid = a+8.8;
+  banner(t, a+0.2, mid-0.4, ['รู้จัก "Skin Barrier"','เกราะป้องกันผิวทุกวัย'], 330, 64);
+  banner(t, mid, out, ['ไขมันจากน้ำมันรำข้าว','ช่วยเติมเกราะให้ผิวชุ่มชื้น'], 330, 62);
+  // the barrier wall: skin cells (bricks) + the lipid "mortar" between them
+  const wp = hinge(t,a+0.35,out); const k = ease((t-mid-0.2)/1.6);
+  const wallW = 900, wallH = 430, rows = 5, rh = (wallH-14*(rows+1))/rows;
+  const bricks = P(p=>{ for(let r=0;r<rows;r++){ const y = -wallH+14+r*(rh+14); const off = r%2 ? -95 : 0; for(let c=-1;c<5;c++){ const x = -wallW/2 + 14 + off + c*(190+14); const x0 = Math.max(x,-wallW/2+14), x1 = Math.min(x+190, wallW/2-14); if(x1-x0>40) p.roundRect(x0,y,x1-x0,rh,14); } } });
+  const cellDots = P(p=>{ const r=rng(21); for(let i=0;i<22;i++){ p.ellipse((r()-0.5)*(wallW-80), -wallH+40+r()*(wallH-80), 10, 7, r()*3, 0, Math.PI*2); } });
+  piece(VW/2, 1480, wp, [{path:rrect(-wallW/2,-wallH,wallW,wallH,22), fill:'#B98A6C'},
+    {path:rrect(-wallW/2,-wallH,wallW*k,wallH,22), fill:C.oil},
+    {path:bricks, fill:'#F3CDB0'},{path:cellDots, fill:'#E7B597'}]);
+  const ws = hingeScale(wp);
+  // water drops: escape through the gaps before, stay inside after
+  const drop = (x,y,sc)=>{ ctx.save(); ctx.translate(x,y); ctx.scale(sc,sc); const d = P(p=>{ p.moveTo(0,-34); p.bezierCurveTo(18,-10,26,6,26,16); p.arc(0,16,26,0,Math.PI); p.bezierCurveTo(-26,6,-18,-10,0,-34); });
+    ctx.shadowColor=C.shadowSoft; ctx.shadowBlur=8; ctx.shadowOffsetX=5; ctx.shadowOffsetY=4; ctx.fillStyle='#86BEDF'; ctx.fill(d); ctx.shadowColor='transparent';
+    ctx.fillStyle='#D3ECF7'; ctx.beginPath(); ctx.ellipse(-8,10,6,10,0.3,0,Math.PI*2); ctx.fill(); ctx.strokeStyle=C.ink; ctx.lineWidth=2.4; ctx.stroke(d); ctx.restore(); };
+  if(ws>0.6){
+    const gapsX = [-307,-103,101,305,-205,-1,203];
+    for(let i=0;i<7;i++){
+      if(t < mid){ const u = ((t-a-0.9)*0.55 + i/7) % 1; if(t>a+0.9){ const y = 1480-wallH+30 - u*330; ctx.save(); ctx.globalAlpha = 1-u*0.9; drop(VW/2+gapsX[i], y, 0.9); ctx.restore(); } }
+      else { const y = 1480 - wallH*0.5 + Math.sin(t*2+i)*8 + (i%2?60:-60); drop(VW/2+gapsX[i]*0.95, y, 0.7*ease((t-mid-0.8)/0.6)); }
+    }
+    // irritants (dust) — drift in before, bounce off after
+    for(let i=0;i<5;i++){ const r=rng(40+i); const x = VW/2 + (r()-0.5)*760; let y;
+      if(t<mid){ const u=((t-a)*0.35+r())%1; y = 860 + u*260; } else { y = 1000 - Math.abs(Math.sin(t*2.2+i))*90; }
+      ctx.save(); ctx.translate(x,y); ctx.rotate(t+i); ctx.fillStyle='#8C7B6B'; ctx.strokeStyle=C.ink; ctx.lineWidth=2; ctx.beginPath(); for(let q=0;q<10;q++){ const an=q/10*Math.PI*2, rr=q%2?9:18; ctx.lineTo(Math.cos(an)*rr, Math.sin(an)*rr);} ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  }
+  tag(t, VW/2, 1620, a+1.2, mid-0.3, 'ทุกวัน ผิวสูญเสียความชุ่มชื้นไปเรื่อย ๆ', '#F8EBCB', 38);
+  tag(t, VW/2, 1620, mid+1.0, out, 'เติมไขมันระหว่างเซลล์ ล็อกความชุ่มชื้นไว้', '#FBE3B0', 38);
+  tag(t, VW/2, 1750, mid+1.5, out, 'เซลล์ผิว = อิฐ   ไขมัน = ปูน', C.cream, 36);
+}
+
+const PROD = new Image(); PROD.src = 'lotion_cut.png';
+const LOGO = new Image(); LOGO.src = 'logo.png';
+const loaded = img => new Promise(r=>{ if(img.complete && img.naturalWidth) r(); else img.onload = ()=>r(); });
+window.assetsReady = Promise.all([loaded(PROD), loaded(LOGO)]);
+function drawLogo(x, y, w, alpha=1){ if(!LOGO.naturalWidth) return; const h = w*LOGO.naturalHeight/LOGO.naturalWidth; ctx.save(); ctx.globalAlpha = alpha; ctx.drawImage(LOGO, x-w/2, y-h/2, w, h); ctx.restore(); }
+function sceneFinal(t, a, b){
+  banner(t, a+0.2, undefined, ['จากทุ่งนา','สู่มือคุณ'], 310, 72);
+  // die-cut product photo, standing up like a pop-up card
+  const p = hinge(t,a+0.5); const s = hingeScale(p);
+  if(s>0.01 && PROD.naturalWidth){ const w = 900, h = w*PROD.naturalHeight/PROD.naturalWidth; const baseY = 1420;
+    ctx.save(); ctx.translate(VW/2, baseY); ctx.scale(1, s);
+    ctx.shadowColor = C.shadow; ctx.shadowBlur = 26*s+4; ctx.shadowOffsetX = 18*s+2; ctx.shadowOffsetY = 10*s+2;
+    ctx.drawImage(PROD, -w/2, -h, w, h); ctx.restore(); }
+  // drifting rice-husk flakes
+  for(let i=0;i<8;i++){ const r=rng(800+i); const u=((t-a)*0.12 + r())%1; if(t>a+1){ ctx.save(); ctx.translate(r()*VW, 700+u*1100); ctx.rotate(t*0.8+i); ctx.fillStyle=C.goldL; ctx.strokeStyle=C.ink; ctx.lineWidth=1.5; ctx.beginPath(); ctx.ellipse(0,0,7,12,0,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.restore(); } }
+  // rice stalks framing the product
+  [[60,1820,0],[170,1880,1],[910,1880,2],[1020,1820,3]].forEach(([x,y,sd],i)=>piece(x,y,hinge(t,a+1.0+i*0.1),riceStalk(500+sd,280),{rot:Math.sin(t*1.5+i)*0.03, flip:i>1}));
+  LATE.push(()=>{ ctx.save(); ctx.setTransform(CAM); tag(t, BANNER.x, 790, a+1.5, undefined, 'สั่งซื้อได้ที่นี่', '#F2C94C', 64); ctx.restore(); });
+}
+
+// vertical extent of each scene's artwork on the 1080-wide stage
+const FIT = [null,[680,1810],[620,1710],[740,1720],[700,1780],[840,1770],[500,1740],[540,1900]];
+const SCENE_FN = [sceneField, sceneGrain, sceneMill, sceneOil, sceneIngredients, sceneBarrier, sceneMix, sceneFinal];
+
+// ---------- frame ----------
+function render(t){
+  if(!fibrePat) fibrePat = ctx.createPattern(fibre,'repeat');
+  ctx.setTransform(1,0,0,1,0,0);
+  // slow camera drift per scene (a move in every shot)
+  let si = SCENES.findIndex(s=>t>=s.start && t<s.end); if(si<0) si = SCENES.length-1;
+  const S = SCENES[si]; const u = clamp((t-S.start)/(S.end-S.start));
+  const z = 1.0 + 0.045*u; const dx = (si%2?-1:1)*18*u;
+  ctx.translate(W/2+dx, H/2); ctx.scale(z,z); ctx.translate(-W/2, -H/2);
+  drawGround(t);
+  BQ = []; LATE = []; CAM = ctx.getTransform();
+  if(si===0){ BANNER.y = 330; SCENE_FN[0](t, S.start, S.end); }
+  else { BANNER.y = 500; const [y0,y1] = FIT[si]; const sc = Math.min(1, 1010/(y1-y0));
+    ctx.save(); ctx.translate(1340, 540); ctx.scale(sc, sc); ctx.translate(-VW/2, -(y0+y1)/2);
+    SCENE_FN[si](t, S.start, S.end); ctx.restore(); }
+  BQ.forEach(q=>drawBanner(...q)); LATE.forEach(f=>f());
+  ctx.setTransform(1,0,0,1,0,0);
+  // whole-frame paper fibre + soft vignette (lens)
+  ctx.save(); ctx.globalAlpha = 0.07; ctx.globalCompositeOperation='multiply'; ctx.fillStyle = fibrePat; ctx.fillRect(0,0,W,H); ctx.restore();
+  const g = ctx.createRadialGradient(W/2,H*0.5,H*0.45,W/2,H*0.5,W*0.62); g.addColorStop(0,'rgba(80,50,20,0)'); g.addColorStop(1,'rgba(80,50,20,0.28)');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  drawLogo(430, 960, 120, 0.85);
+}
+window.render = render; window.DURATION = DURATION;
+
+// live preview loop (not used when capturing)
+if(!location.search.includes('capture')){
+  const t0 = performance.now();
+  Promise.all([document.fonts.ready, window.assetsReady]).then(()=>{ (function loop(){ const t = ((performance.now()-t0)/1000) % DURATION; render(t); requestAnimationFrame(loop); })(); });
+}
+</script>
+</body>
+</html>

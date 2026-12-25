@@ -1,4 +1,4 @@
-// Render index.html to MP4 (1080x1920, 30fps) deterministically.
+// Render index.html (1080x1920) or, with --tv, tv.html (1920x1080) to MP4 at 30fps, deterministically.
 // Usage: node render.js [out.mp4] [--stills]
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
@@ -7,6 +7,8 @@ const path = require('path');
 (async () => {
   const out = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : path.join(__dirname, 'lotion-example.mp4');
   const stills = process.argv.includes('--stills');
+  // --tv renders the 16:9 booth layout (tv.html) instead of the vertical one
+  const tv = process.argv.includes('--tv'); const pageFile = tv ? 'tv.html' : 'index.html';
   // serve this folder over http so the product image does not taint the canvas
   const http = require('http'), fs0 = require('fs');
   const types = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg' };
@@ -15,17 +17,17 @@ const path = require('path');
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const port = server.address().port;
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+  const page = await browser.newPage({ viewport: tv ? { width: 1920, height: 1080 } : { width: 1080, height: 1920 } });
   page.on('pageerror', e => console.error('PAGE ERROR', e.message));
-  await page.goto(`http://127.0.0.1:${port}/index.html?capture`);
+  await page.goto(`http://127.0.0.1:${port}/${pageFile}?capture`);
   await page.evaluate(() => Promise.all([document.fonts.ready, window.assetsReady]));
   const dur = await page.evaluate(() => window.DURATION);
   const grab = (t, fmt) => page.evaluate(([t, fmt]) => { render(t); return document.getElementById('c').toDataURL(fmt, 0.93).split(',')[1]; }, [t, fmt]);
 
   if (stills) {
     const fs = require('fs');
-    for (const t of [33, 40, 55]) {
-      fs.writeFileSync(path.join(__dirname, `still_${t}.png`), Buffer.from(await grab(t, 'image/png'), 'base64'));
+    for (const t of (tv ? [5, 55] : [33, 40, 55])) {
+      fs.writeFileSync(path.join(__dirname, `still_${tv?'tv_':''}${t}.png`), Buffer.from(await grab(t, 'image/png'), 'base64'));
     }
     await browser.close(); server.close(); return;
   }
