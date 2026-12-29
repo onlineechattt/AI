@@ -1,0 +1,12 @@
+{
+  "title": "ปั๊มน้ำมันหยอดเหรียญ",
+  "upfront": [{"label":"ตู้จ่ายน้ำมัน","baht":38000},{"label":"เตรียมจุดและติดตั้ง","baht":12000},{"label":"สต๊อกแรกและเงินหมุน","baht":10000}],
+  "price_per_liter": 39,
+  "landed_cost_per_liter": 35.5,
+  "variable_per_liter": 0.5,
+  "fixed_monthly": 2100,
+  "days_per_month": 30,
+  "liters_per_day": [20,40,60],
+  "target_months": 24,
+  "additional_rent_monthly": 1500
+}

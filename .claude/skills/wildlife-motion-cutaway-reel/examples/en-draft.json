@@ -1,0 +1,84 @@
+{
+  "id": 5,
+  "voice": "Puck",
+  "style": "Read in natural conversational English. One clear, engaged narrator. Read the supplied script verbatim, without adding words.",
+  "scenes": [
+    [
+      "WRITE first line about Breakfast",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Grip",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Tail brace",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Hammer",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Shock absorber?",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about High-speed study",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Slowing together",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Rigid hammer",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Small brain",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Out of reach",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Hyoid",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Around the skull",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Barbs",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Breakfast caught",
+      "WRITE the next beat"
+    ]
+  ],
+  "labels": [
+    "Breakfast",
+    "Grip",
+    "Tail brace",
+    "Hammer",
+    "Shock absorber?",
+    "High-speed study",
+    "Slowing together",
+    "Rigid hammer",
+    "Small brain",
+    "Out of reach",
+    "Hyoid",
+    "Around the skull",
+    "Barbs",
+    "Breakfast caught"
+  ],
+  "language": "en",
+  "font": "noto",
+  "overlay": {
+    "ภาพจำลอง": "Illustration"
+  }
+}

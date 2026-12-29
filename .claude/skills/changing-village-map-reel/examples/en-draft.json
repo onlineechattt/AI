@@ -1,0 +1,86 @@
+{
+  "id": 3,
+  "voice": "Kore",
+  "style": "Read in natural conversational English. One clear, engaged narrator. Read the supplied script verbatim, without adding words.",
+  "scenes": [
+    [
+      "WRITE first line about Kanchanaburi",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Sangkhla Buri",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Old temple",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Three rivers",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Mon village",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Khao Laem Dam",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Moving uphill",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Wat Wang Wiwekaram",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Reservoir",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Bell tower",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Falling water",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about The old hall",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Sunken city",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Same walls, different water",
+      "WRITE the next beat"
+    ]
+  ],
+  "labels": [
+    "Kanchanaburi",
+    "Sangkhla Buri",
+    "Old temple",
+    "Three rivers",
+    "Mon village",
+    "Khao Laem Dam",
+    "Moving uphill",
+    "Wat Wang Wiwekaram",
+    "Reservoir",
+    "Bell tower",
+    "Falling water",
+    "The old hall",
+    "Sunken city",
+    "Same walls, different water"
+  ],
+  "language": "en",
+  "font": "noto",
+  "overlay": {
+    "สังขละบุรี": "Sangkhla Buri",
+    "กาญจนบุรี": "Kanchanaburi",
+    "ภาพจำลอง • ไม่ตามมาตราส่วน": "Illustration • Not to scale"
+  }
+}

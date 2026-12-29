@@ -1,0 +1,82 @@
+{
+  "id": 2,
+  "voice": "Puck",
+  "style": "Read in natural conversational English. One clear, engaged narrator. Read the supplied script verbatim, without adding words.",
+  "scenes": [
+    [
+      "WRITE first line about One bump",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Remove the body",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Rigid frame",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Add springs",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Compression",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Rebound",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Spring alone",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Add a damper",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Rod and piston",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Fluid passages",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Flow resistance",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Both directions",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Spring and damper",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Settles sooner",
+      "WRITE the next beat"
+    ]
+  ],
+  "labels": [
+    "One bump",
+    "Remove the body",
+    "Rigid frame",
+    "Add springs",
+    "Compression",
+    "Rebound",
+    "Spring alone",
+    "Add a damper",
+    "Rod and piston",
+    "Fluid passages",
+    "Flow resistance",
+    "Both directions",
+    "Spring and damper",
+    "Settles sooner"
+  ],
+  "language": "en",
+  "font": "noto",
+  "overlay": {}
+}

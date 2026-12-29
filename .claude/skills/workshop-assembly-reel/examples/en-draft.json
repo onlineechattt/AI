@@ -1,0 +1,89 @@
+{
+  "id": 4,
+  "voice": "Charon",
+  "style": "Read in natural conversational English. One clear, engaged narrator. Read the supplied script verbatim, without adding words.",
+  "scenes": [
+    [
+      "WRITE first line about One piston",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Exploded view",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Disc and hub",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Two pads",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Caliper",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Guide pins",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Side section",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Hydraulic pressure",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Inner pad",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Reaction force",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Outer pad",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Clamping",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Heat",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Release",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Floating caliper",
+      "WRITE the next beat"
+    ]
+  ],
+  "labels": [
+    "One piston",
+    "Exploded view",
+    "Disc and hub",
+    "Two pads",
+    "Caliper",
+    "Guide pins",
+    "Side section",
+    "Hydraulic pressure",
+    "Inner pad",
+    "Reaction force",
+    "Outer pad",
+    "Clamping",
+    "Heat",
+    "Release",
+    "Floating caliper"
+  ],
+  "language": "en",
+  "font": "noto",
+  "overlay": {
+    "ขยายช่องว่างเพื่อให้เห็นกลไก": "Clearance enlarged for clarity"
+  }
+}

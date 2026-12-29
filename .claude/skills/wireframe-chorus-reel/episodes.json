@@ -1,0 +1,146 @@
+{
+  "id": "wireframe-chorus-reel",
+  "lang": "th",
+  "voiceMode": "none",
+  "specialAudio": "harmony_chorus",
+  "title": "4 คอร์ดทองคำ",
+  "subtitle": "I – V – vi – IV HARMONY",
+  "chords": [
+    {
+      "name": "Cmaj7",
+      "roman": "I",
+      "syllable": "DO",
+      "label": "คอร์ดเปิดสดใส (C – E – G – B)",
+      "start": 0.0,
+      "end": 4.0,
+      "midi": [
+        48,
+        60,
+        64,
+        67,
+        71
+      ],
+      "formation": "v_wave"
+    },
+    {
+      "name": "G6",
+      "roman": "V",
+      "syllable": "SOL",
+      "label": "คอร์ดส่งพลังขึ้นสูง (G – B – D – E)",
+      "start": 4.0,
+      "end": 8.0,
+      "midi": [
+        43,
+        59,
+        62,
+        67,
+        76
+      ],
+      "formation": "lean_groove"
+    },
+    {
+      "name": "Am7",
+      "roman": "vi",
+      "syllable": "LA",
+      "label": "คอร์ดอารมณ์ลึกซึ้ง (A – C – E – G)",
+      "start": 8.0,
+      "end": 12.0,
+      "midi": [
+        45,
+        60,
+        64,
+        67,
+        72
+      ],
+      "formation": "line_bounce"
+    },
+    {
+      "name": "Fmaj7",
+      "roman": "IV",
+      "syllable": "FA",
+      "label": "คอร์ดโอบอุ่นชวนลุ้น (F – A – C – E)",
+      "start": 12.0,
+      "end": 16.0,
+      "midi": [
+        41,
+        57,
+        60,
+        64,
+        69
+      ],
+      "formation": "arc_lift"
+    },
+    {
+      "name": "Dm9",
+      "roman": "ii",
+      "syllable": "RE",
+      "label": "เติมสีแจ๊สประสาน 9 ไลน์ (D – F – A – C – E)",
+      "start": 16.0,
+      "end": 20.0,
+      "midi": [
+        50,
+        62,
+        65,
+        69,
+        72,
+        76
+      ],
+      "formation": "diamond_pulse"
+    },
+    {
+      "name": "Cmaj9",
+      "roman": "I",
+      "syllable": "FIN",
+      "label": "จบคอร์ดทองคำแบบประสานเต็มวง",
+      "start": 20.0,
+      "end": 24.0,
+      "midi": [
+        48,
+        60,
+        64,
+        67,
+        71,
+        74
+      ],
+      "formation": "finale_pose"
+    }
+  ],
+  "scenes": [
+    {
+      "duration": 4.0,
+      "chordIdx": 0,
+      "lyric": "4 คอร์ดทองคำ ที่ซ่อนอยู่ในเพลงฮิตทั่วโลก",
+      "highlight": "4 คอร์ดทองคำ"
+    },
+    {
+      "duration": 4.0,
+      "chordIdx": 1,
+      "lyric": "คอร์ด V ยกแรงส่งให้เมโลดี้ทะยานขึ้น",
+      "highlight": "คอร์ด V"
+    },
+    {
+      "duration": 4.0,
+      "chordIdx": 2,
+      "lyric": "สลับเข้าคอร์ด vi เพิ่มอารมณ์ชวนอินทันที",
+      "highlight": "คอร์ด vi"
+    },
+    {
+      "duration": 4.0,
+      "chordIdx": 3,
+      "lyric": "คอร์ด IV วางฐานอุ่นก่อนวนกลับจุดเดิม",
+      "highlight": "คอร์ด IV"
+    },
+    {
+      "duration": 4.0,
+      "chordIdx": 4,
+      "lyric": "ซ้อนเสียงประสาน 9 แนวในคลื่นเดียว",
+      "highlight": "9 แนว"
+    },
+    {
+      "duration": 4.0,
+      "chordIdx": 5,
+      "lyric": "จบลงตัวที่ Cmaj9 เต็มวงประสานเสียง",
+      "highlight": "Cmaj9"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:Thai;src:url(assets/noto-thai.ttf);font-weight:100 900}
+*{box-sizing:border-box}html,body{margin:0;width:1080px;height:1920px;overflow:hidden}body{color:#f1f7fb;font:400 38px Thai,sans-serif;background:#071219}
+#clip{position:relative;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(ellipse at 58% 42%,#173945 0%,#101f28 39%,#090f18 76%);isolation:isolate}
+#clip:before{content:'';position:absolute;inset:0;background:linear-gradient(#b6e0f211 1px,transparent 1px),linear-gradient(90deg,#b6e0f211 1px,transparent 1px);background-size:72px 72px;mask-image:radial-gradient(ellipse at 47% 43%,#000 18%,transparent 83%)}
+#gl,#lines{position:absolute;inset:0;width:1080px;height:1920px}
+#lines{pointer-events:none}
+header{position:absolute;left:76px;right:78px;top:130px}
+.kicker{display:flex;align-items:center;gap:19px;color:#73e4cf;font-weight:650;font-size:28px;letter-spacing:2px}
+.kicker:before{content:'';display:block;width:35px;height:4px;background:#73e4cf}
+h1{font-size:91px;letter-spacing:-2px;line-height:1.14;margin:20px 0 0;max-width:930px;font-weight:780}
+#progress{position:absolute;top:84px;left:80px;right:80px;display:flex;gap:12px}
+#progress div{background:#b9dbec39;height:4px;flex:1;border-radius:2px}
+#progress div.on{background:#6bdfc9}
+#reading {position:absolute;left:76px;right:76px;bottom:251px;min-height:164px;border-left:4px solid #79e9d3;padding:17px 26px;color:#e2e9f1;font-size:38px;line-height:1.44;background:linear-gradient(90deg,#1a333cdd,#16212baa 73%,#17273400);border-radius:0 13px 13px 0;}
+#reading strong{font-weight:650;color:#82efd8;}
+#badges {position:absolute;inset:0;pointer-events:none}
+.badge{position:absolute;padding:12px 18px;border:1px solid #78d9c9aa;background:#0c1a23ee;border-radius:10px;color:#d9fff8;font-size:24px;font-weight:650;white-space:nowrap;transform:translate(-50%,-50%)}
+#photoBand{position:absolute;left:84px;right:84px;top:1052px;display:grid;grid-template-columns:1fr 1fr;gap:22px;opacity:0}
+figure{margin:0;background:#10202a;border:1px solid #67858b94;border-radius:16px;overflow:hidden;}
+figure img{display:block;width:100%;height:239px;object-fit:cover;}
+figcaption{padding:9px 17px 11px;font-size:24px;line-height:1.35;font-weight:620;}
+figcaption small{display:block;font-size:16px;color:#a8bac3;font-weight:400;margin-top:3px}
+#note{color:#a4bdc7;position:absolute;left:76px;right:76px;bottom:162px;border-top:1px solid #a4bdc752;padding-top:20px;font-size:25px;letter-spacing:.15px;}
+#wm{position:absolute;right:76px;bottom:88px;color:#c3e2e3;font-size:25px;}
+</style>
+</head>
+<body>
+<div id="clip" data-composition-id="clip" data-start="0" data-duration="__DURATION__" data-width="1080" data-height="1920" data-fps="30">
+<canvas id="gl"></canvas>
+<div id="progress"></div>
+<header><div class="kicker" id="kicker"></div><h1 id="headline"></h1></header>
+<svg id="lines" viewBox="0 0 1080 1920"></svg><div id="badges"></div>
+<div id="photoBand">
+  <figure><img src="assets/inside.jpg" alt="รูปถ่ายตัวเครื่องเมื่อเปิดฝา"><figcaption>ภายในตัวเครื่อง<small>KKPCW (Kyu3) · CC BY-SA 4.0</small></figcaption></figure>
+  <figure><img src="assets/battery.jpg" alt="รูปถ่ายตัวเครื่องและถ่านกระดุม"><figcaption>ถ่านกระดุม CR2032<small>KKPCW (Kyu3) · CC BY-SA 4.0</small></figcaption></figure>
+</div>
+<div id="reading"></div><div id="note"></div><div id="wm"></div>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script>window.storyTiming=__TIMING__;</script>
+<script type="module" src="scene.mjs"></script>
+</body>
+</html>

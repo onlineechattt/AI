@@ -1,0 +1,58 @@
+{
+  "id": "pixel-timelapse-science-reel",
+  "lang": "th",
+  "voiceMode": "none",
+  "specialAudio": "pixel_chiptune",
+  "title": "ฟันผุเกิดยังไง?",
+  "subtitle": "6 เดือน ใน 26 วินาที",
+  "scenes": [
+    {
+      "duration": 4.2,
+      "stage": "macro_start",
+      "timeHud": "DAY 0",
+      "arrows": 1,
+      "headline": "ฟันผุเกิดจากข้างในยังไง",
+      "sub": "แค่คราบน้ำตาลเล็กๆ ชิ้นเดียว"
+    },
+    {
+      "duration": 4.5,
+      "stage": "micro_acid",
+      "timeHud": "~20 นาที",
+      "arrows": 2,
+      "headline": "แบคทีเรียเปลี่ยนน้ำตาลเป็นกรด",
+      "sub": "pH ตกต่ำกว่า 5.5 (กรดแลกติก)"
+    },
+    {
+      "duration": 4.5,
+      "stage": "enamel_dissolve",
+      "timeHud": "~3 สัปดาห์",
+      "arrows": 3,
+      "headline": "ผลึกเคลือบฟันเริ่มละลาย",
+      "sub": "แคลเซียมหลุดออกเป็นรูพรุน"
+    },
+    {
+      "duration": 4.5,
+      "stage": "dentin_breach",
+      "timeHud": "~3 เดือน",
+      "arrows": 4,
+      "headline": "กรดทะลุเข้าสู่ชั้นเนื้อฟัน",
+      "sub": "ชั้นเนื้อฟันอ่อนกว่าจึงลามเร็ว"
+    },
+    {
+      "duration": 4.5,
+      "stage": "pulp_warning",
+      "timeHud": "~6 เดือน",
+      "arrows": 5,
+      "headline": "ลุกลามถึงโพรงประสาทฟัน",
+      "sub": "เริ่มเสียวฟันและปวดจี๊ด"
+    },
+    {
+      "duration": 4.3,
+      "stage": "macro_end",
+      "timeHud": "6 เดือนต่อมา",
+      "arrows": 0,
+      "headline": "แปรงฟัน 2 นาที ป้องกันได้",
+      "sub": "น้ำลาย + ฟลูออไรด์ช่วยซ่อมผิวฟัน"
+    }
+  ]
+}

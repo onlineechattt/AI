@@ -1,0 +1,128 @@
+{
+  "id": 6,
+  "voice": "Charon",
+  "style": "Read in natural conversational English. One clear, engaged narrator. Read the supplied script verbatim, without adding words.",
+  "scenes": [
+    [
+      "WRITE first line about No more rewards",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about One more try?",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Two pigeons",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Every third peck",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about First reward",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about What comes next?",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Four out of twelve",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Fixed count",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Variable count",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Switch off",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Three pecks",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Keep going",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about No more food",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Check the chat",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Nothing new",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about An analogy",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about What are you looking for?",
+      "WRITE the next beat"
+    ],
+    [
+      "WRITE first line about Maybe this time",
+      "WRITE the next beat"
+    ]
+  ],
+  "labels": [
+    "No more rewards",
+    "One more try?",
+    "Two pigeons",
+    "Every third peck",
+    "First reward",
+    "What comes next?",
+    "Four out of twelve",
+    "Fixed count",
+    "Variable count",
+    "Switch off",
+    "Three pecks",
+    "Keep going",
+    "No more food",
+    "Check the chat",
+    "Nothing new",
+    "An analogy",
+    "What are you looking for?",
+    "Maybe this time"
+  ],
+  "schedule": [
+    [
+      3,
+      6,
+      9,
+      12
+    ],
+    [
+      1,
+      6,
+      8,
+      12
+    ]
+  ],
+  "language": "en",
+  "font": "noto",
+  "overlay": {
+    "ตัวอย่างจำลอง": "Illustrative simulation",
+    "ปิดช่องอาหารแล้ว": "Food delivery off",
+    "คงที่": "Fixed",
+    "แปรผัน": "Variable",
+    "แชตส่วนตัว": "Messages",
+    "เลิกงานยัง": "Off work?",
+    "อีกนิดเดียว": "Almost",
+    "เย็นนี้เจอกันไหม": "Free tonight?",
+    "ได้เลย รอที่เดิมนะ": "Yes, usual spot",
+    "ไม่มีข้อความใหม่": "No new messages",
+    "พิมพ์ข้อความ": "Type a message"
+  }
+}

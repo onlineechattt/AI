@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1" />
+<title>Piano Aurora 3D Highway 60fps</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #04070f;
+    font-family: "Helvetica Neue", "Thonburi", "Sukhumvit Set", Arial, sans-serif;
+  }
+  #stage {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 1080px;
+    height: 1920px;
+  }
+</style>
+</head>
+<body>
+<div id="stage" data-composition-id="piano-aurora-highway-reel" data-width="1080" data-height="1920" data-fps="60" data-duration="__DURATION__">
+  <canvas id="c" width="1080" height="1920"></canvas>
+</div>
+<script src="notes_data.js"></script>
+<script>
+(function () {
+  const W = 1080, H = 1920;
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const DATA = window.__PIANO_DATA__ || {
+    title: '__TITLE__', duration: 20, bpm: 160, time_sig: [4, 4], pedals: [], notes: [], style: {}
+  };
+  const NOTES = DATA.notes || [];
+  const PEDALS = DATA.pedals || [];
+  const BPM = Number(DATA.bpm) || 150;
+  const TIME_SIG = Array.isArray(DATA.time_sig) && DATA.time_sig.length === 2 ? DATA.time_sig : [4, 4];
+  const STYLE = DATA.style || {};
+
+  // Color Palettes (Default: Aurora Emerald sky + Orange Left / Violet Right matching DfAHBaXvi-R)
+  const THEMES = {
+    aurora: {
+      sky0: '#040a14', sky1: '#071b24', sky2: '#08121f',
+      aurA: [18, 175, 118], aurB: [36, 212, 152], aurC: [22, 110, 148],
+      lStroke: '#FF8C36', lGlow: '#FF6B1A', lKey: '#FF7D2A', lSpark: 'rgba(255,168,82,',
+      rStroke: '#C968FF', rGlow: '#B44CFF', rKey: '#C45EFF', rSpark: 'rgba(218,136,255,',
+      rail: 'rgba(175, 225, 210, 0.20)', bar: 'rgba(195, 232, 222, 0.42)',
+      chord: 'rgba(218, 242, 234, 0.88)',
+    },
+    nebula: {
+      sky0: '#070514', sky1: '#140b2a', sky2: '#09091c',
+      aurA: [115, 62, 215], aurB: [65, 145, 235], aurC: [185, 55, 155],
+      lStroke: '#38E8FF', lGlow: '#00C8FF', lKey: '#2AD8FF', lSpark: 'rgba(110,232,255,',
+      rStroke: '#FF66C4', rGlow: '#FF3BA8', rKey: '#FF5CB8', rSpark: 'rgba(255,135,212,',
+      rail: 'rgba(195, 200, 245, 0.20)', bar: 'rgba(210, 215, 250, 0.42)',
+      chord: 'rgba(232, 228, 255, 0.88)',
+    },
+    sunset: {
+      sky0: '#0d060c', sky1: '#26111c', sky2: '#120a16',
+      aurA: [225, 98, 64], aurB: [248, 168, 72], aurC: [148, 48, 108],
+      lStroke: '#FFB84D', lGlow: '#FF9426', lKey: '#FFA838', lSpark: 'rgba(255,198,96,',
+      rStroke: '#FF6688', rGlow: '#FF3868', rKey: '#FF587C', rSpark: 'rgba(255,126,162,',
+      rail: 'rgba(245, 212, 198, 0.20)', bar: 'rgba(250, 222, 210, 0.42)',
+      chord: 'rgba(255, 236, 224, 0.88)',
+    },
+    arctic: {
+      sky0: '#030916', sky1: '#071c32', sky2: '#050d1c',
+      aurA: [42, 168, 238], aurB: [108, 228, 255], aurC: [38, 92, 198],
+      lStroke: '#52F2C8', lGlow: '#20D8AC', lKey: '#3EE6BE', lSpark: 'rgba(112,248,212,',
+      rStroke: '#72A8FF', rGlow: '#4482FF', rKey: '#609AFF', rSpark: 'rgba(148,192,255,',
+      rail: 'rgba(182, 220, 248, 0.20)', bar: 'rgba(205, 232, 252, 0.42)',
+      chord: 'rgba(225, 244, 255, 0.88)',
+    },
+  };
+  const sceneKey = STYLE.sceneStyle || '__AURORA_THEME__';
+  const TH = THEMES[sceneKey] || THEMES.aurora;
+
+  // Helpers
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0 || 1e-6), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const seeded = (n) => {
+    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+    return x - Math.floor(x);
+  };
+
+  // =========================================================================
+  // WIDE 61-KEY KEYBOARD GEOMETRY (C2 = MIDI 36 .. C7 = MIDI 96, 36 WHITE KEYS)
+  // =========================================================================
+  const KB_TOP_Y = 1230;
+  const KB_H = 160;
+  const KB_BOT_Y = KB_TOP_Y + KB_H; // 1390
+  const MIDI_MIN = 36; // C2
+  const MIDI_MAX = 96; // C7
+  const BLACK_SET = new Set([1, 3, 6, 8, 10]);
+
+  function clampMidi(m) {
+    while (m < MIDI_MIN) m += 12;
+    while (m > MIDI_MAX) m -= 12;
+    return m;
+  }
+
+  const whiteKeys = [];
+  const blackKeys = [];
+  const keyByMidi = {};
+  let wCount = 0;
+  for (let m = MIDI_MIN; m <= MIDI_MAX; m++) {
+    if (!BLACK_SET.has(m % 12)) wCount++;
+  }
+  const whiteW = W / wCount; // 1080 / 36 = 30.0px exact!
+
+  let wi = 0;
+  for (let m = MIDI_MIN; m <= MIDI_MAX; m++) {
+    if (!BLACK_SET.has(m % 12)) {
+      const x = wi * whiteW;
+      const k = { midi: m, black: false, x, w: whiteW, cx: x + whiteW * 0.5 };
+      whiteKeys.push(k);
+      keyByMidi[m] = k;
+      wi++;
+    } else {
+      const bw = whiteW * 0.62;
+      const bx = wi * whiteW - bw * 0.5;
+      const k = { midi: m, black: true, x: bx, w: bw, cx: bx + bw * 0.5 };
+      blackKeys.push(k);
+      keyByMidi[m] = k;
+    }
+  }
+
+  // =========================================================================
+  // TRUE 3D PINHOLE PERSPECTIVE HIGHWAY PROJECTION
+  // =========================================================================
+  // Scale(dt) = 1 / (1 + K_PERSP * dt)
+  // At dt=0: scale=1.0, y=KB_TOP_Y (1230)
+  // At dt=LOOKAHEAD (2.5s): scale ≈ 0.32, y ≈ 0 (top of screen)
+  const LOOKAHEAD = 2.55;
+  const K_PERSP = 0.84;
+  const VP_X = W * 0.5;
+  const VP_Y = -575; // Vanishing point above frame so y(2.55s) ≈ 0
+
+  function projScale(dt) {
+    return 1.0 / (1.0 + K_PERSP * Math.max(0, dt));
+  }
+  function projY(dt) {
+    const s = projScale(dt);
+    return VP_Y + (KB_TOP_Y - VP_Y) * s;
+  }
+  function projX(kx, dt) {
+    const s = projScale(dt);
+    return VP_X + (kx - VP_X) * s;
+  }
+
+  // =========================================================================
+  // AUTOMATIC MEASURE LINES & REAL-TIME CHORD DETECTOR (Gm, D#, F, B, etc.)
+  // =========================================================================
+  const CHORD_NAMES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const CHORD_NAMES_FLAT  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+  const C_NAMES = DATA.use_flats ? CHORD_NAMES_FLAT : CHORD_NAMES_SHARP;
+
+  const firstNoteT = NOTES.length ? NOTES[0].start : 1.4;
+  const secPerBeat = 60.0 / clamp(BPM, 55, 240);
+  const beatsPerBar = TIME_SIG[0] || 4;
+  const barDur = secPerBeat * beatsPerBar;
+  const totalDur = Math.max(DATA.duration || 20, NOTES.length ? NOTES[NOTES.length - 1].end + 2 : 20);
+
+  function detectChord(tStart, tEnd) {
+    const pcWeight = new Float32Array(12);
+    let bassMidi = 999;
+    let bassPc = -1;
+    let totalW = 0;
+    for (let i = 0; i < NOTES.length; i++) {
+      const nt = NOTES[i];
+      if (nt.end < tStart || nt.start > tEnd) continue;
+      const overlap = Math.min(nt.end, tEnd) - Math.max(nt.start, tStart);
+      const w = Math.max(0.08, overlap) * (nt.hand === 'L' ? 1.55 : 1.0);
+      pcWeight[nt.midi % 12] += w;
+      totalW += w;
+      if (nt.midi < bassMidi) {
+        bassMidi = nt.midi;
+        bassPc = nt.midi % 12;
+      }
+    }
+    if (totalW < 0.05) return '';
+
+    const templates = [
+      { suf: '',    iv: [0, 4, 7] },
+      { suf: 'm',   iv: [0, 3, 7] },
+      { suf: '7',   iv: [0, 4, 7, 10] },
+      { suf: 'm7',  iv: [0, 3, 7, 10] },
+      { suf: 'maj7',iv: [0, 4, 7, 11] },
+      { suf: 'sus4',iv: [0, 5, 7] },
+      { suf: 'dim', iv: [0, 3, 6] },
+    ];
+    let bestScore = -1e9, bestLabel = '';
+    for (let r = 0; r < 12; r++) {
+      for (let ti = 0; ti < templates.length; ti++) {
+        const tpl = templates[ti];
+        let inSum = 0;
+        const set = new Set(tpl.iv.map(v => (r + v) % 12));
+        for (let p = 0; p < 12; p++) {
+          if (set.has(p)) inSum += pcWeight[p];
+          else inSum -= pcWeight[p] * 0.42;
+        }
+        // Favor root matching lowest bass note & simpler triads
+        if (r === bassPc) inSum += totalW * 0.28;
+        if (tpl.iv.length === 3) inSum += totalW * 0.08;
+        if (inSum > bestScore) {
+          bestScore = inSum;
+          bestLabel = C_NAMES[r] + tpl.suf;
+        }
+      }
+    }
+    return bestLabel;
+  }
+
+  const BARS = [];
+  let prevChord = '';
+  for (let bt = firstNoteT; bt <= totalDur + LOOKAHEAD; bt += barDur) {
+    const ch = detectChord(bt, bt + barDur);
+    const showChord = ch && ch !== prevChord ? ch : '';
+    if (ch) prevChord = ch;
+    BARS.push({ t: bt, chord: showChord });
+  }
+
+  // Sustain pedal lookup
+  function getPedalAmt(t) {
+    if (!PEDALS.length) return 0;
+    let val = 0;
+    for (let i = 0; i < PEDALS.length; i++) {
+      if (PEDALS[i].t <= t) val = PEDALS[i].v;
+      else break;
+    }
+    return val > 40 ? 1 : 0;
+  }
+
+  // =========================================================================
+  // AURORA BOREALIS NIGHT SKY + LOWER BLURRED BOKEH WATER REFLECTION
+  // =========================================================================
+  function drawAuroraBackground(t) {
+    // 1. Deep midnight sky gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, KB_TOP_Y);
+    sky.addColorStop(0, TH.sky0);
+    sky.addColorStop(0.55, TH.sky1);
+    sky.addColorStop(1, TH.sky2);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, KB_TOP_Y);
+
+    // 2. Animated sweeping Aurora Borealis curtains
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    // Sweeping organic curved Aurora Borealis curtains (matching DfAHBaXvi-R sky)
+    const bands = [
+      { cx: 0.30, cy: 0.22, rx: 560, ry: 320, col: TH.aurA, spd: 0.22, ph: 0.0, a: 0.44 },
+      { cx: 0.66, cy: 0.16, rx: 480, ry: 290, col: TH.aurB, spd: 0.17, ph: 1.8, a: 0.36 },
+      { cx: 0.48, cy: 0.38, rx: 640, ry: 260, col: TH.aurC, spd: 0.14, ph: 3.1, a: 0.28 },
+      { cx: 0.20, cy: 0.44, rx: 440, ry: 250, col: TH.aurB, spd: 0.25, ph: 4.5, a: 0.26 },
+    ];
+    for (let i = 0; i < bands.length; i++) {
+      const b = bands[i];
+      const ox = W * b.cx + Math.sin(t * b.spd + b.ph) * 95;
+      const oy = KB_TOP_Y * b.cy + Math.cos(t * b.spd * 0.8 + b.ph) * 42;
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.rotate(Math.sin(t * 0.12 + b.ph) * 0.22 - 0.18);
+      ctx.scale(1, b.ry / b.rx);
+      const rg = ctx.createRadialGradient(0, 0, 10, 0, 0, b.rx);
+      rg.addColorStop(0, `rgba(${b.col[0]},${b.col[1]},${b.col[2]},${b.a})`);
+      rg.addColorStop(0.5, `rgba(${b.col[0]},${b.col[1]},${b.col[2]},${(b.a * 0.42).toFixed(3)})`);
+      rg.addColorStop(1, `rgba(${b.col[0]},${b.col[1]},${b.col[2]},0)`);
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(0, 0, b.rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Soft curved Aurora veil arcs (fast GPU-free layered strokes, zero ctx.filter overhead!)
+    for (let r = 0; r < 4; r++) {
+      const yBase = 130 + r * 155 + Math.sin(t * 0.35 + r * 1.3) * 30;
+      const baseA = 0.032 + 0.012 * Math.sin(t * 0.5 + r);
+      const c1x = W * 0.32, c1y = yBase - 85 + Math.sin(t * 0.4 + r) * 42;
+      const c2x = W * 0.68, c2y = yBase + 75 + Math.cos(t * 0.35 + r) * 42;
+      ctx.save();
+      ctx.lineCap = 'round';
+      for (let pass = 0; pass < 3; pass++) {
+        ctx.strokeStyle = `rgba(${TH.aurB[0]},${TH.aurB[1]},${TH.aurB[2]},${(baseA * (1 - pass * 0.28)).toFixed(3)})`;
+        ctx.lineWidth = (58 + r * 12) * (1 + pass * 0.65);
+        ctx.beginPath();
+        ctx.moveTo(-80, yBase + 60);
+        ctx.bezierCurveTo(c1x, c1y, c2x, c2y, W + 80, yBase - 40);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // Subtle dark horizon band right above keyboard so glowing sparks pop!
+    const horiz = ctx.createLinearGradient(0, KB_TOP_Y - 260, 0, KB_TOP_Y);
+    horiz.addColorStop(0, 'rgba(4, 7, 16, 0)');
+    horiz.addColorStop(0.7, 'rgba(5, 9, 20, 0.55)');
+    horiz.addColorStop(1, 'rgba(6, 10, 22, 0.82)');
+    ctx.fillStyle = horiz;
+    ctx.fillRect(0, KB_TOP_Y - 260, W, 260);
+
+    // 3. Lower dark atmospheric reflection zone below keyboard (y = 1390..1920)
+    const low = ctx.createLinearGradient(0, KB_BOT_Y, 0, H);
+    low.addColorStop(0, '#070a14');
+    low.addColorStop(0.45, '#091120');
+    low.addColorStop(1, '#04070e');
+    ctx.fillStyle = low;
+    ctx.fillRect(0, KB_BOT_Y, W, H - KB_BOT_Y);
+
+    // Soft distant night bokeh orbs in lower zone (subtle depth like DfAHBaXvi-R)
+    ctx.save();
+    for (let i = 0; i < 16; i++) {
+      const bx = seeded(i * 17 + 3) * W;
+      const by = KB_BOT_Y + 60 + seeded(i * 23 + 9) * (H - KB_BOT_Y - 90);
+      const br = 24 + seeded(i * 31) * 58;
+      const pulse = 0.04 + 0.025 * Math.sin(t * 0.9 + i * 1.7);
+      const isWarm = i % 3 === 0;
+      const g = ctx.createRadialGradient(bx, by, 2, bx, by, br);
+      g.addColorStop(0, isWarm ? `rgba(180,165,85,${pulse.toFixed(3)})` : `rgba(45,105,135,${pulse.toFixed(3)})`);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 3D PERSPECTIVE HIGHWAY RAILS, MEASURE BARS, CHORD LABELS & HOLLOW CAPSULES
+  // =========================================================================
+  function drawHighwayGridAndChords(t) {
+    ctx.save();
+
+    // 1. Converging octave vertical rails (C2, C3, C4, C5, C6, C7 + right edge)
+    const topDt = LOOKAHEAD + 0.5;
+    const railXList = [0, W];
+    for (let m = MIDI_MIN; m <= MIDI_MAX; m += 12) {
+      const k = keyByMidi[m];
+      if (k) railXList.push(k.x);
+    }
+    for (let i = 0; i < railXList.length; i++) {
+      const kx = railXList[i];
+      const isOuter = i === 0 || i === 1;
+      ctx.strokeStyle = isOuter ? 'rgba(205, 238, 228, 0.34)' : TH.rail;
+      ctx.lineWidth = isOuter ? 1.8 : 1.05;
+      ctx.beginPath();
+      ctx.moveTo(projX(kx, topDt), projY(topDt));
+      ctx.lineTo(kx, KB_TOP_Y);
+      ctx.stroke();
+    }
+
+    // 2. Horizontal perspective measure bar lines + floating Chord Labels on left rail
+    for (let i = 0; i < BARS.length; i++) {
+      const bar = BARS[i];
+      const dt = bar.t - t;
+      if (dt < 0 || dt > LOOKAHEAD + 0.25) continue;
+      const y = projY(dt);
+      if (y < -20 || y > KB_TOP_Y) continue;
+      const s = projScale(dt);
+      const xL = projX(0, dt);
+      const xR = projX(W, dt);
+
+      ctx.strokeStyle = TH.bar;
+      ctx.lineWidth = Math.max(0.8, 1.8 * s);
+      ctx.beginPath();
+      ctx.moveTo(xL, y);
+      ctx.lineTo(xR, y);
+      ctx.stroke();
+
+      // Live Chord Label on left outside edge of the highway (like Gm, D#, F, B in DfAHBaXvi-R!)
+      if (bar.chord) {
+        const fontSize = Math.round(clamp(44 * s, 14, 44));
+        ctx.save();
+        ctx.font = `600 ${fontSize}px "Helvetica Neue", Arial, sans-serif`;
+        ctx.fillStyle = TH.chord;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0,0,0,0.65)';
+        ctx.shadowBlur = 6;
+        ctx.fillText(bar.chord, xL - 14 * s, y + 4 * s);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+
+  // Draw one perspective hollow rounded trapezoid note capsule (signature look of DfAHBaXvi-R!)
+  function drawPerspectiveCapsule(x0L, x0R, y0, x1L, x1R, y1, rBot, rTop, strokeCol, glowCol, label, sBot) {
+    const h = y0 - y1;
+    if (h < 1.5) return;
+    const wBot = x0R - x0L;
+    const wTop = x1R - x1L;
+    const rb = Math.min(rBot, wBot * 0.45, h * 0.45);
+    const rt = Math.min(rTop, wTop * 0.45, h * 0.45);
+
+    ctx.beginPath();
+    ctx.moveTo(x0L + rb, y0);
+    ctx.lineTo(x0R - rb, y0);
+    ctx.quadraticCurveTo(x0R, y0, lerp(x0R, x1R, rb / Math.max(h, 1)), y0 - rb);
+    ctx.lineTo(lerp(x1R, x0R, rt / Math.max(h, 1)), y1 + rt);
+    ctx.quadraticCurveTo(x1R, y1, x1R - rt, y1);
+    ctx.lineTo(x1L + rt, y1);
+    ctx.quadraticCurveTo(x1L, y1, lerp(x1L, x0L, rt / Math.max(h, 1)), y1 + rt);
+    ctx.lineTo(lerp(x0L, x1L, rb / Math.max(h, 1)), y0 - rb);
+    ctx.quadraticCurveTo(x0L, y0, x0L + rb, y0);
+    ctx.closePath();
+
+    // Dark translucent core (signature hollow neon capsule!)
+    ctx.fillStyle = 'rgba(8, 10, 18, 0.78)';
+    ctx.fill();
+
+    // Crisp glowing neon outline
+    ctx.save();
+    ctx.shadowColor = glowCol;
+    ctx.shadowBlur = Math.max(5, 13 * sBot);
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = Math.max(1.3, 2.6 * sBot);
+    ctx.stroke();
+    ctx.restore();
+
+    // Perspective-scaled note letter at bottom of capsule
+    if (label && h >= 9 * sBot && wBot >= 9) {
+      const fSize = clamp(Math.round(wBot * 0.70), 9, 21);
+      ctx.save();
+      ctx.font = `700 ${fSize}px "Helvetica Neue", Arial, sans-serif`;
+      ctx.fillStyle = strokeCol;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(label, (x0L + x0R) * 0.5, y0 - Math.max(1.5, 3 * sBot));
+      ctx.restore();
+    }
+  }
+
+  function drawHighwayNotesAndSparks(t) {
+    // Draw far notes first, near notes last (painter's order)
+    const visible = [];
+    for (let i = 0; i < NOTES.length; i++) {
+      const nt = NOTES[i];
+      const dtStart = nt.start - t;
+      const dtEnd = nt.end - t;
+      if (dtEnd < 0 || dtStart > LOOKAHEAD + 0.15) continue;
+      visible.push({ nt, dtStart: Math.max(0, dtStart), dtEnd: Math.min(LOOKAHEAD + 0.15, dtEnd) });
+    }
+    visible.sort((a, b) => b.dtStart - a.dtStart);
+
+    for (let i = 0; i < visible.length; i++) {
+      const { nt, dtStart, dtEnd } = visible[i];
+      const k = keyByMidi[clampMidi(nt.midi)];
+      if (!k) continue;
+      const isL = nt.hand === 'L';
+      const strokeCol = isL ? TH.lStroke : TH.rStroke;
+      const glowCol = isL ? TH.lGlow : TH.rGlow;
+
+      const pad = k.black ? 0.5 : 1.6;
+      const kxL = k.x + pad;
+      const kxR = k.x + k.w - pad;
+
+      const y0 = projY(dtStart);
+      const y1 = projY(dtEnd);
+      if (y1 > KB_TOP_Y || y0 < -10) continue;
+
+      const s0 = projScale(dtStart);
+      const s1 = projScale(dtEnd);
+      const x0L = projX(kxL, dtStart);
+      const x0R = projX(kxR, dtStart);
+      const x1L = projX(kxL, dtEnd);
+      const x1R = projX(kxR, dtEnd);
+
+      drawPerspectiveCapsule(
+        x0L, x0R, Math.min(KB_TOP_Y, y0),
+        x1L, x1R, y1,
+        6.5 * s0, 6.5 * s1,
+        strokeCol, glowCol,
+        nt.label || '', s0
+      );
+    }
+  }
+
+  // Draw razor-sharp keybed plasma flares & explosive radial spark streaks OVER keyboard top seam!
+  function drawKeybedEnergyAndSparks(t) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < NOTES.length; i++) {
+      const nt = NOTES[i];
+      const age = t - nt.start;
+      const isHeld = t >= nt.start && t <= nt.end;
+      if (age < -0.015 || (age > 0.55 && !isHeld)) continue;
+      const k = keyByMidi[clampMidi(nt.midi)];
+      if (!k) continue;
+      const isL = nt.hand === 'L';
+      const sp = isL ? TH.lSpark : TH.rSpark;
+      const life = age >= 0 ? Math.max(isHeld ? 0.52 : 0, 1 - clamp(age / 0.52, 0, 1)) : 0.4;
+      const burst = Math.pow(life, 1.15);
+
+      // 1. Sleek horizontal white-hot plasma flare hugging exact KB_TOP_Y seam (no clipped blob!)
+      const rx = 38 + burst * 68;
+      const ry = 14 + burst * 22;
+      ctx.save();
+      ctx.translate(k.cx, KB_TOP_Y);
+      ctx.scale(1, ry / rx);
+      const g = ctx.createRadialGradient(0, 0, 2, 0, 0, rx);
+      g.addColorStop(0, `rgba(255,255,255,${(0.95 * burst).toFixed(3)})`);
+      g.addColorStop(0.26, sp + (0.78 * burst).toFixed(3) + ')');
+      g.addColorStop(0.62, sp + (0.24 * burst).toFixed(3) + ')');
+      g.addColorStop(1, sp + '0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 2. Sharp bright radial spark streaks flying upward into the highway!
+      if (age >= 0 && age < 0.48) {
+        const sLife = 1 - age / 0.48;
+        for (let p = 0; p < 9; p++) {
+          const r1 = seeded(i * 37 + p * 11);
+          const r2 = seeded(i * 53 + p * 19);
+          const angle = -Math.PI * (0.12 + r1 * 0.76);
+          const speed = 155 + r2 * 285;
+          const dist = age * speed;
+          const len = (14 + r2 * 26) * sLife;
+          const sx = k.cx + Math.cos(angle) * dist;
+          const sy = KB_TOP_Y - 2 + Math.sin(angle) * dist + age * age * 125;
+          const ex = sx - Math.cos(angle) * len;
+          const ey = sy - Math.sin(angle) * len;
+
+          ctx.strokeStyle = p % 2 === 0
+            ? `rgba(255,252,248,${(0.96 * sLife).toFixed(3)})`
+            : sp + (0.90 * sLife).toFixed(3) + ')';
+          ctx.lineWidth = (1.8 + r1 * 1.5) * sLife;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 61-KEY PIANO KEYBOARD (C2..C7) + ACTIVE KEY GLOW & SPARKLE RINGS
+  // =========================================================================
+  function drawKeyboard(t, activeMap) {
+    ctx.save();
+    // Keyboard chassis frame
+    ctx.fillStyle = '#080910';
+    ctx.fillRect(0, KB_TOP_Y - 5, W, KB_H + 14);
+    ctx.fillStyle = '#4e1218';
+    ctx.fillRect(0, KB_TOP_Y - 2, W, 3);
+
+    // White keys
+    for (let i = 0; i < whiteKeys.length; i++) {
+      const k = whiteKeys[i];
+      const act = activeMap[k.midi];
+      const press = act ? act.press : 0;
+      const dip = press * 4.5;
+
+      const wg = ctx.createLinearGradient(0, KB_TOP_Y, 0, KB_BOT_Y);
+      wg.addColorStop(0, '#c8c4be');
+      wg.addColorStop(0.08, '#eae6e0');
+      wg.addColorStop(0.88, '#f6f4f0');
+      wg.addColorStop(1, '#cfcac2');
+      ctx.fillStyle = wg;
+      ctx.fillRect(k.x, KB_TOP_Y, k.w, KB_H + dip);
+
+      if (act && press > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = 0.88 * press;
+        ctx.fillStyle = act.hand === 'L' ? TH.lKey : TH.rKey;
+        ctx.fillRect(k.x + 0.5, KB_TOP_Y, k.w - 1, KB_H + dip);
+        ctx.restore();
+      }
+
+      ctx.strokeStyle = 'rgba(20,20,26,0.62)';
+      ctx.lineWidth = 1.05;
+      ctx.strokeRect(k.x, KB_TOP_Y, k.w, KB_H + dip);
+
+      // Front bevel lip
+      ctx.fillStyle = press > 0.2 ? '#9a948c' : '#b2aca4';
+      ctx.fillRect(k.x + 0.5, KB_BOT_Y + dip - 8, k.w - 1, 8);
+
+      // Crisp octave label (C2..C7)
+      if (k.midi % 12 === 0) {
+        const oct = Math.floor(k.midi / 12) - 1;
+        ctx.font = '600 12px "Helvetica Neue", Arial, sans-serif';
+        ctx.fillStyle = act ? '#ffffff' : 'rgba(58,54,50,0.75)';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('C' + oct, k.cx, KB_BOT_Y + dip - 10);
+      }
+    }
+
+    // Black keys
+    const BK_H = KB_H * 0.62;
+    for (let i = 0; i < blackKeys.length; i++) {
+      const k = blackKeys[i];
+      const act = activeMap[k.midi];
+      const press = act ? act.press : 0;
+      const dip = press * 3.0;
+
+      ctx.fillStyle = 'rgba(0,0,0,0.38)';
+      ctx.fillRect(k.x + 2, KB_TOP_Y, k.w + 2, BK_H + dip + 4);
+
+      if (act && press > 0.02) {
+        ctx.fillStyle = act.hand === 'L' ? TH.lKey : TH.rKey;
+      } else {
+        const bg = ctx.createLinearGradient(0, KB_TOP_Y, 0, KB_TOP_Y + BK_H);
+        bg.addColorStop(0, '#2a2830');
+        bg.addColorStop(0.84, '#111016');
+        bg.addColorStop(1, '#36343c');
+        ctx.fillStyle = bg;
+      }
+      ctx.fillRect(k.x, KB_TOP_Y, k.w, BK_H + dip);
+      ctx.fillStyle = act ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.12)';
+      ctx.fillRect(k.x + 2, KB_TOP_Y + 2, k.w - 4, BK_H - 12);
+      ctx.strokeStyle = '#060609';
+      ctx.lineWidth = 1.0;
+      ctx.strokeRect(k.x, KB_TOP_Y, k.w, BK_H + dip);
+    }
+
+    // Subtle glowing bokeh bursts on active struck keys
+    ctx.globalCompositeOperation = 'lighter';
+    for (const mStr in activeMap) {
+      const act = activeMap[mStr];
+      if (act.press < 0.06) continue;
+      const k = keyByMidi[Number(mStr)];
+      if (!k) continue;
+      const sp = act.hand === 'L' ? TH.lSpark : TH.rSpark;
+      const gy = k.black ? KB_TOP_Y + BK_H * 0.65 : KB_TOP_Y + KB_H * 0.72;
+      const g = ctx.createRadialGradient(k.cx, gy, 2, k.cx, gy, 34);
+      g.addColorStop(0, sp + (0.48 * act.press).toFixed(3) + ')');
+      g.addColorStop(1, sp + '0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(k.cx, gy, 34, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // SEAMLESS SINGLE-SILHOUETTE CEL-SHADED PIANIST HANDS (FAST-BPM TUNED)
+  // =========================================================================
+  const handNotes = {
+    L: NOTES.filter(n => n.hand === 'L'),
+    R: NOTES.filter(n => n.hand === 'R'),
+  };
+
+  function computeHandPose(hand, t) {
+    const list = handNotes[hand];
+    const isRight = hand === 'R';
+    const dir = isRight ? 1 : -1;
+    const defaultX = isRight ? W * 0.66 : W * 0.34;
+
+    let minDist = 999;
+    let sumW = 0, sumX = 0, sumBlack = 0;
+    for (let i = 0; i < list.length; i++) {
+      const nt = list[i];
+      const dt = t < nt.start ? (nt.start - t) : (t > nt.end ? (t - nt.end) : 0);
+      if (dt < minDist) minDist = dt;
+      if (nt.end < t - 0.45 || nt.start > t + 0.60) continue;
+      const k = keyByMidi[clampMidi(nt.midi)];
+      if (!k) continue;
+      // Tighter responsive Gaussian window for fast BPM runs & arpeggios!
+      const sigma = t < nt.start ? 0.19 : 0.13;
+      const w = Math.exp(-(dt * dt) / (2 * sigma * sigma)) * (dt === 0 ? 2.8 : 1.0);
+      const f = nt.finger || 3;
+      const fOff = (f - 3) * 18 * dir;
+      sumW += w;
+      sumX += w * (k.cx - fOff);
+      sumBlack += w * (k.black ? 1 : 0);
+    }
+
+    // Idle hand smoothly drops below keyboard (matching f02.jpg!)
+    const engage = 1 - smoothstep(0.28, 0.95, minDist);
+    const idleDrop = (1 - engage) * 126;
+
+    let wristX = defaultX;
+    let blackBias = 0;
+    if (sumW > 0.01) {
+      wristX = sumX / sumW;
+      blackBias = sumBlack / sumW;
+    } else if (list.length > 0) {
+      let nearest = list[0], bestD = 9999;
+      for (let i = 0; i < list.length; i++) {
+        const d = Math.abs(list[i].start - t);
+        if (d < bestD) { bestD = d; nearest = list[i]; }
+      }
+      const k = keyByMidi[clampMidi(nearest.midi)];
+      if (k) wristX = k.cx;
+    }
+    wristX = clamp(wristX, 95, W - 95);
+    const wristY = KB_BOT_Y + 34 + idleDrop - blackBias * 16 + Math.sin(t * 2.2 + (isRight ? 0 : 1.6)) * 2.0;
+
+    // Natural foreshortened pianist fingers (scaled cleanly to 30px white keys)
+    const restLocalX = [-60, -27, -4, 19, 41];
+    const restLocalY = [-62, -108, -118, -108, -88];
+    const fingers = [];
+
+    for (let f = 1; f <= 5; f++) {
+      let fw = 0, fx = 0, fy = 0, press = 0;
+      for (let i = 0; i < list.length; i++) {
+        const nt = list[i];
+        if ((nt.finger || 3) !== f) continue;
+        if (nt.end < t - 0.26 || nt.start > t + 0.34) continue;
+        const k = keyByMidi[clampMidi(nt.midi)];
+        if (!k) continue;
+        const dt = t < nt.start ? (nt.start - t) : (t > nt.end ? (t - nt.end) : 0);
+        const w = Math.exp(-(dt * dt) / (2 * 0.11 * 0.11));
+        const ty = k.black ? (KB_TOP_Y + KB_H * 0.44) : (KB_TOP_Y + KB_H * 0.72);
+        fw += w;
+        fx += w * k.cx;
+        fy += w * ty;
+        if (t >= nt.start - 0.035 && t <= nt.end + 0.055) {
+          const att = smoothstep(nt.start - 0.035, nt.start + 0.02, t);
+          const rel = 1 - smoothstep(nt.end - 0.015, nt.end + 0.055, t);
+          press = Math.max(press, att * rel);
+        }
+      }
+      const rx = wristX + restLocalX[f - 1] * dir;
+      const ry = wristY + restLocalY[f - 1];
+      const blend = clamp(fw / (fw + 0.28), 0, 1) * engage;
+      const rawX = lerp(rx, fx / (fw || 1), blend);
+      const rawY = lerp(ry, fy / (fw || 1), blend);
+      const maxSpread = f === 1 ? 30 : (f === 5 ? 28 : 20);
+      const tx = clamp(rawX, rx - maxSpread, rx + maxSpread);
+      const minY = f === 1 ? wristY - 84 : wristY - 134;
+      const maxY = f === 1 ? wristY - 48 : wristY - 78;
+      const ty = clamp(rawY, Math.max(KB_TOP_Y + 38, minY), maxY);
+      fingers.push({ f, tx, ty, press });
+    }
+
+    // Gentle neighbor coupling so fingers move together organically
+    for (let pass = 0; pass < 2; pass++) {
+      for (let i = 1; i < 4; i++) {
+        const ideal = (fingers[i - 1].tx + fingers[i + 1].tx) * 0.5;
+        if (fingers[i].press < 0.15) fingers[i].tx = lerp(fingers[i].tx, ideal, 0.25);
+      }
+    }
+
+    // Non-crossing natural inter-finger gaps
+    const minGaps = [24, 18, 18, 17];
+    if (isRight) {
+      for (let i = 1; i < 5; i++) {
+        if (fingers[i].tx < fingers[i - 1].tx + minGaps[i - 1]) fingers[i].tx = fingers[i - 1].tx + minGaps[i - 1];
+      }
+    } else {
+      for (let i = 1; i < 5; i++) {
+        if (fingers[i].tx > fingers[i - 1].tx - minGaps[i - 1]) fingers[i].tx = fingers[i - 1].tx - minGaps[i - 1];
+      }
+    }
+
+    const avgFingerX = (fingers[1].tx + fingers[2].tx + fingers[3].tx) / 3;
+    wristX = lerp(wristX, avgFingerX, 0.45);
+    const tilt = clamp((avgFingerX - wristX) / 125, -0.14, 0.14);
+
+    return { isRight, wristX, wristY, tilt, fingers, engage };
+  }
+
+  function separateHandPoses(poseL, poseR, minSep) {
+    const gap = poseR.wristX - poseL.wristX;
+    if (gap < minSep) {
+      const push = (minSep - gap) * 0.5;
+      poseL.wristX -= push;
+      poseR.wristX += push;
+      for (let i = 0; i < 5; i++) {
+        poseL.fingers[i].tx -= push * 0.55;
+        poseR.fingers[i].tx += push * 0.55;
+      }
+    }
+  }
+
+  function buildUnifiedHandPath(c, S, tips) {
+    const B = [
+      { x: -0.50 * S, y: -0.10 * S, r: 0.134 * S, rTip: 0.098 * S },
+      { x: -0.32 * S, y: -0.58 * S, r: 0.100 * S, rTip: 0.074 * S },
+      { x: -0.08 * S, y: -0.63 * S, r: 0.102 * S, rTip: 0.076 * S },
+      { x:  0.16 * S, y: -0.59 * S, r: 0.096 * S, rTip: 0.072 * S },
+      { x:  0.38 * S, y: -0.49 * S, r: 0.086 * S, rTip: 0.064 * S },
+    ];
+    // Mathematical anti-overlap guard in canonical local coordinates
+    const safeTips = tips.map(t => ({ x: t.x, y: t.y, press: t.press }));
+    for (let i = 1; i < 5; i++) {
+      const minLocalGap = (B[i - 1].r + B[i].r) * 1.24;
+      if (safeTips[i].x < safeTips[i - 1].x + minLocalGap) {
+        safeTips[i].x = safeTips[i - 1].x + minLocalGap;
+      }
+      // Keep finger tips well above their MCP knuckle bases
+      if (safeTips[i].y > B[i].y - 0.34 * S) {
+        safeTips[i].y = B[i].y - 0.34 * S;
+      }
+    }
+    const fg = [];
+    for (let i = 0; i < 5; i++) {
+      const b = B[i], t = safeTips[i];
+      const vx = t.x - b.x, vy = t.y - b.y;
+      const len = Math.max(b.r * 2.2, Math.hypot(vx, vy));
+      const ux = vx / (Math.hypot(vx, vy) || 1);
+      const uy = vy / (Math.hypot(vx, vy) || 1);
+      const nx = -uy, ny = ux;
+      const bend = i === 0 ? 0.08 : (i - 2) * 0.02;
+      const mx = b.x + vx * 0.52 + nx * len * bend;
+      const my = b.y + vy * 0.52 + ny * len * bend;
+      const rB = b.r, rM = lerp(b.r, b.rTip, 0.45), rT = b.rTip;
+      fg.push({
+        bx: b.x, by: b.y, tx: t.x, ty: t.y, mx, my, ux, uy, nx, ny, len, rB, rM, rT, press: t.press,
+        lBaseX: b.x - nx * rB, lBaseY: b.y - ny * rB,
+        rBaseX: b.x + nx * rB, rBaseY: b.y + ny * rB,
+        lMidX:  mx  - nx * rM, lMidY:  my  - ny * rM,
+        rMidX:  mx  + nx * rM, rMidY:  my  + ny * rM,
+        lTipX:  t.x - nx * rT, lTipY:  t.y - ny * rT,
+        rTipX:  t.x + nx * rT, rTipY:  t.y + ny * rT,
+      });
+    }
+
+    const wristL = { x: -0.40 * S, y: 0.56 * S };
+    const wristR = { x:  0.40 * S, y: 0.56 * S };
+
+    c.beginPath();
+    c.moveTo(wristL.x, wristL.y);
+    const f0 = fg[0];
+    c.bezierCurveTo(-0.46 * S, 0.22 * S, f0.lBaseX - 0.08 * S, f0.lBaseY + 0.14 * S, f0.lBaseX, f0.lBaseY);
+    c.quadraticCurveTo(f0.lMidX, f0.lMidY, f0.lTipX, f0.lTipY);
+    c.bezierCurveTo(
+      f0.lTipX + f0.ux * f0.rT * 1.25, f0.lTipY + f0.uy * f0.rT * 1.25,
+      f0.rTipX + f0.ux * f0.rT * 1.25, f0.rTipY + f0.uy * f0.rT * 1.25,
+      f0.rTipX, f0.rTipY
+    );
+    c.quadraticCurveTo(f0.rMidX, f0.rMidY, f0.rBaseX, f0.rBaseY);
+
+    const f1 = fg[1];
+    c.quadraticCurveTo((f0.rBaseX + f1.lBaseX) * 0.5 + 0.04 * S, (f0.rBaseY + f1.lBaseY) * 0.5 + 0.06 * S, f1.lBaseX, f1.lBaseY);
+
+    const webs = [];
+    for (let i = 1; i <= 4; i++) {
+      const f = fg[i];
+      c.quadraticCurveTo(f.lMidX, f.lMidY, f.lTipX, f.lTipY);
+      c.bezierCurveTo(
+        f.lTipX + f.ux * f.rT * 1.28, f.lTipY + f.uy * f.rT * 1.28,
+        f.rTipX + f.ux * f.rT * 1.28, f.rTipY + f.uy * f.rT * 1.28,
+        f.rTipX, f.rTipY
+      );
+      if (i < 4) {
+        const fn = fg[i + 1];
+        const wx = (f.rBaseX + fn.lBaseX) * 0.5;
+        const wy = (f.rBaseY + fn.lBaseY) * 0.5 - 0.05 * S;
+        webs.push({ x: wx, y: wy });
+        c.quadraticCurveTo(f.rMidX, f.rMidY, wx - 0.015 * S, wy);
+        c.quadraticCurveTo(wx, wy + 0.055 * S, wx + 0.015 * S, wy);
+      } else {
+        c.quadraticCurveTo(f.rMidX, f.rMidY, f.rBaseX, f.rBaseY);
+        c.bezierCurveTo(0.56 * S, -0.22 * S, 0.54 * S, 0.18 * S, wristR.x, wristR.y);
+      }
+    }
+    c.lineTo(wristL.x, wristL.y);
+    c.closePath();
+    return { fg, webs };
+  }
+
+  function drawCelShadedHand(pose) {
+    const { isRight, wristX, wristY, tilt, fingers } = pose;
+    const dir = isRight ? 1 : -1;
+    const sp = isRight ? TH.rSpark : TH.lSpark;
+    const S = 100;
+
+    const cosA = Math.cos(-tilt), sinA = Math.sin(-tilt);
+    const tips = fingers.map(f => {
+      const dx = f.tx - wristX;
+      const dy = (f.ty + f.press * 4.5) - wristY;
+      return { x: (dx * cosA - dy * sinA) * dir, y: dx * sinA + dy * cosA, press: f.press };
+    });
+
+    ctx.save();
+    ctx.translate(wristX, wristY);
+    ctx.rotate(tilt);
+    ctx.scale(dir, 1);
+
+    // 1. Soft shadow on keys
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.52)';
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetX = 3 * dir;
+    ctx.shadowOffsetY = 7;
+    buildUnifiedHandPath(ctx, S, tips);
+    ctx.fillStyle = 'rgba(0,0,0,0.30)';
+    ctx.fill();
+    ctx.restore();
+
+    // 2. Seamless single-silhouette skin base
+    const { fg, webs } = buildUnifiedHandPath(ctx, S, tips);
+    const skinGrad = ctx.createLinearGradient(-0.55 * S, -1.1 * S, 0.55 * S, 0.5 * S);
+    skinGrad.addColorStop(0, '#E8DAC8');
+    skinGrad.addColorStop(0.54, '#D5BEA6');
+    skinGrad.addColorStop(1, '#AE947C');
+    ctx.fillStyle = skinGrad;
+    ctx.fill();
+
+    // 3. Clipped interior shading, key glow & delicate nails
+    ctx.save();
+    ctx.clip();
+
+    const sideShade = ctx.createLinearGradient(0.05 * S, -0.4 * S, 0.58 * S, 0.45 * S);
+    sideShade.addColorStop(0, 'rgba(90,68,54,0)');
+    sideShade.addColorStop(0.65, 'rgba(90,68,54,0.16)');
+    sideShade.addColorStop(1, 'rgba(72,54,44,0.32)');
+    ctx.fillStyle = sideShade;
+    ctx.fillRect(-0.8 * S, -1.6 * S, 1.6 * S, 2.4 * S);
+
+    // Colored key rim-light on active fingertips
+    for (let i = 0; i < 5; i++) {
+      const f = fg[i];
+      if (f.press > 0.08) {
+        const rim = ctx.createRadialGradient(f.tx, f.ty, 1, f.tx, f.ty, f.rT * 2.8);
+        rim.addColorStop(0, sp + (0.52 * f.press).toFixed(3) + ')');
+        rim.addColorStop(1, sp + '0)');
+        ctx.fillStyle = rim;
+        ctx.beginPath();
+        ctx.arc(f.tx, f.ty, f.rT * 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Soft web-valley shadows
+    for (let i = 0; i < webs.length; i++) {
+      const w = webs[i];
+      const wg = ctx.createRadialGradient(w.x, w.y + 0.04 * S, 1, w.x, w.y + 0.04 * S, 0.10 * S);
+      wg.addColorStop(0, 'rgba(95,70,54,0.20)');
+      wg.addColorStop(1, 'rgba(95,70,54,0)');
+      ctx.fillStyle = wg;
+      ctx.beginPath();
+      ctx.arc(w.x, w.y + 0.04 * S, 0.10 * S, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(95,70,54,0.28)';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 1.1;
+    for (let i = 0; i < webs.length; i++) {
+      const w = webs[i];
+      ctx.beginPath();
+      ctx.moveTo(w.x, w.y + 0.01 * S);
+      ctx.lineTo(w.x, w.y + 0.055 * S);
+      ctx.stroke();
+    }
+
+    // Translucent fingernails
+    for (let i = 0; i < 5; i++) {
+      const f = fg[i];
+      const nailX = f.tx - f.ux * (f.rT * 0.25);
+      const nailY = f.ty - f.uy * (f.rT * 0.25);
+      const ang = Math.atan2(f.uy, f.ux) + Math.PI * 0.5;
+      ctx.save();
+      ctx.translate(nailX, nailY);
+      ctx.rotate(ang);
+      ctx.fillStyle = 'rgba(255,248,242,0.62)';
+      ctx.strokeStyle = 'rgba(115,88,72,0.32)';
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.ellipse(i === 0 ? -f.rT * 0.14 : 0, 0, f.rT * (i === 0 ? 0.44 : 0.54), f.rT * 0.66, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // 4. Single seamless outer outline
+    buildUnifiedHandPath(ctx, S, tips);
+    ctx.strokeStyle = '#201918';
+    ctx.lineWidth = 2.0;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    // 5. Soft wrist fade into dark lower reflection zone
+    const fade = ctx.createLinearGradient(0, 0.24 * S, 0, 0.58 * S);
+    fade.addColorStop(0, 'rgba(7,10,20,0)');
+    fade.addColorStop(0.72, 'rgba(7,10,20,0.86)');
+    fade.addColorStop(1, 'rgba(7,10,20,1)');
+    ctx.fillStyle = fade;
+    ctx.fillRect(-0.62 * S, 0.24 * S, 1.24 * S, 0.38 * S);
+
+    ctx.restore();
+  }
+
+  // Subtle dark/glowing Ped. + creator watermark watermark
+  function drawPedAndWatermark(t) {
+    const ped = getPedalAmt(t);
+    ctx.save();
+    ctx.font = 'italic 700 80px Georgia, "Times New Roman", serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    const px = 34, py = KB_BOT_Y + 34;
+    if (ped > 0.2) {
+      ctx.shadowColor = TH.rGlow;
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = 'rgba(200, 175, 245, 0.14)';
+      ctx.strokeStyle = 'rgba(200, 175, 245, 0.34)';
+      ctx.lineWidth = 1.6;
+      ctx.fillText('Ped.', px, py);
+      ctx.strokeText('Ped.', px, py);
+    } else {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.fillText('Ped.', px, py);
+    }
+
+    // Subtle song title bottom-left & creator watermark bottom-right (never 00:00)
+    ctx.shadowBlur = 0;
+    ctx.font = '500 24px "Thonburi", "Sukhumvit Set", "Helvetica Neue", sans-serif';
+    ctx.fillStyle = 'rgba(220, 238, 234, 0.42)';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(DATA.title || '__TITLE__', 36, H - 34);
+
+    ctx.font = '600 22px "Helvetica Neue", Arial, sans-serif';
+    ctx.fillStyle = 'rgba(220, 238, 234, 0.44)';
+    ctx.textAlign = 'right';
+    if (window.__PIANO_DATA__.handle) ctx.fillText(window.__PIANO_DATA__.handle, W - 36, H - 34);
+    ctx.restore();
+  }
+
+  function renderAt(t) {
+    drawAuroraBackground(t);
+    drawHighwayGridAndChords(t);
+
+    const activeMap = {};
+    for (let i = 0; i < NOTES.length; i++) {
+      const nt = NOTES[i];
+      if (t >= nt.start - 0.025 && t <= nt.end + 0.08) {
+        const cm = clampMidi(nt.midi);
+        const att = smoothstep(nt.start - 0.025, nt.start + 0.015, t);
+        const rel = 1 - smoothstep(nt.end - 0.01, nt.end + 0.08, t);
+        const press = att * rel;
+        if (!activeMap[cm] || press > activeMap[cm].press) {
+          activeMap[cm] = { hand: nt.hand, press };
+        }
+      }
+    }
+
+    drawHighwayNotesAndSparks(t);
+    drawKeyboard(t, activeMap);
+    drawKeybedEnergyAndSparks(t);
+    drawPedAndWatermark(t);
+
+    const poseL = computeHandPose('L', t);
+    const poseR = computeHandPose('R', t);
+    separateHandPoses(poseL, poseR, 140);
+    drawCelShadedHand(poseL);
+    drawCelShadedHand(poseR);
+  }
+
+  // HyperFrames deterministic seek hooks
+  const __initT = Number(new URLSearchParams(window.location.search).get('t')) || 0;
+  renderAt(__initT);
+  window.__hfSeek = function (timeSec) { renderAt(Number(timeSec) || 0); };
+  window.__hfRender = renderAt;
+  window.addEventListener('hf-seek', (e) => {
+    const t = e && e.detail && typeof e.detail.time === 'number' ? e.detail.time : 0;
+    renderAt(t);
+  });
+  document.addEventListener('hf-seek', (e) => {
+    const t = e && e.detail && typeof e.detail.time === 'number' ? e.detail.time : 0;
+    renderAt(t);
+  });
+})();
+</script>
+</body>
+</html>
